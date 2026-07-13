@@ -34,13 +34,27 @@ investgoodgood/
 └── legacy/             # 早期測試/備份檔（未使用，保留備查）
 ```
 
-## 本機執行（MAMP）
+## 本機執行（免 MAMP 介面，推薦）
+
+不需要開 MAMP 應用程式，用一個腳本即可在 localhost 跑起來（沿用 MAMP 保留的 MySQL 8 與 PHP binary、以及既有的 `invest_db` 資料）：
+
+```bash
+cd ~/projects/investgoodgood
+./start-local.sh          # 啟動 MySQL(3307) + PHP 網頁伺服器(8888)
+```
+
+然後瀏覽器開啟 <http://localhost:8888/>。要停止時，在該視窗按 `Ctrl+C`（停網頁伺服器），MySQL 若要一併停用執行 `./stop-local.sh`。
+
+- 連線參數（host/port/帳密/資料庫名）由 `start-local.sh` 透過環境變數傳給 `db.php`，預設走 `127.0.0.1:3307`、`root/root`、`invest_db`。
+- 腳本開頭的路徑（MySQL/PHP/資料夾）可依你的環境調整。
+
+## 本機執行（傳統 MAMP 方式）
 
 1. 啟動 MAMP 的 Apache 與 MySQL。
-2. 將 MAMP 的 Document Root 指到本資料夾，或把本資料夾放進 `htdocs/`。
-3. 在 phpMyAdmin 建立資料庫 `invest_db`，並建立資料表 `users`、`stocks`、`watchlist`、`payments`。
-4. 若帳密不是 MAMP 預設的 `root / root`，請修改 `db.php`。
-5. 瀏覽器開啟 `http://localhost/investgoodgood/`（實際路徑依 MAMP 設定）。
+2. 將 MAMP 的 Document Root 指到本資料夾。
+3. `invest_db` 需包含資料表 `users`、`stocks`、`watchlist`、`payments`。
+4. `db.php` 未設環境變數時，預設連 `localhost:3306`、`root/root`。
+5. 瀏覽器開啟 `http://localhost:8888/`。
 
 ## 資料表（概要）
 
