@@ -4,10 +4,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $input = $_POST['email']; // 這裡其實是帳號或 email
     $password = $_POST['password'];
 
-    $conn = new mysqli("localhost", "root", "root", "invest_db");
-    if ($conn->connect_error) {
-        die("連線失敗：" . $conn->connect_error);
-    }
+    require_once __DIR__ . '/db.php';
 
     // 允許用帳號或 email 登入
     $sql = "SELECT * FROM users WHERE account = ? OR email = ?";

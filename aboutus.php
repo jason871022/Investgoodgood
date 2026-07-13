@@ -177,7 +177,7 @@
         <div class="form-title">關於投資股股</div>
         <div style="display: flex; align-items: center;">
             <div class="logo">
-                <img src="logo.png" alt="Logo">
+                <img src="assets/img/logo.png" alt="Logo">
             </div>
             <div class="about-content">
                 <p>歡迎來到「投資股股Invest GoodGood」——您的一站式股市觀測站！</p>

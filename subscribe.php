@@ -5,10 +5,7 @@ if (!isset($_SESSION['user'])) {
     exit;
 }
 
-$conn = new mysqli("localhost", "root", "root", "invest_db");
-if ($conn->connect_error) {
-    die("連線失敗：" . $conn->connect_error);
-}
+require_once __DIR__ . '/db.php';
 
 $account = $_SESSION['user'];
 $stmt = $conn->prepare("SELECT membership_plan FROM users WHERE account = ?");

@@ -201,7 +201,7 @@
     <!-- 中央區域：登入表單 -->
     <div class="center-content">
     <div class="logo" style="margin-bottom: 5px;">
-        <img src="logo2.png" alt="Logo" style="width: 250px;">
+        <img src="assets/img/logo2.png" alt="Logo" style="width: 250px;">
     </div>
     
     <form class="login-form" method="POST" action="login_process.php">

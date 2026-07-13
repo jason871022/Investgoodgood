@@ -5,10 +5,7 @@ if (!isset($_SESSION['user'])) {
     exit;
 }
 
-$conn = new mysqli("localhost", "root", "root", "invest_db");
-if ($conn->connect_error) {
-    die("連線失敗：" . $conn->connect_error);
-}
+require_once __DIR__ . '/db.php';
 $account = $_SESSION['user'];
 $sql = "SELECT membership_plan FROM users WHERE account = ?";
 $stmt = $conn->prepare($sql);
@@ -225,7 +222,7 @@ if (trim(strtolower($user['membership_plan'])) !== 'elite') {
         <div class="columns">
             <!-- 卡片1 -->
             <div class="column-card" onclick="window.location.href='column_2317.php'">
-                <img src="2317.jpg" alt="2317">
+                <img src="assets/img/2317.jpg" alt="2317">
                 <div class="card-body">
                     <div class="card-title">鴻海(2317)全力鞏固輝達訂單　德州兩工廠簽約一次租十年</div>
                     <div class="card-date">2025-06-04</div>
@@ -234,7 +231,7 @@ if (trim(strtolower($user['membership_plan'])) !== 'elite') {
             </div>
             <!-- 卡片2 -->
             <div class="column-card">
-                <img src="8227.jpg" alt="8227">
+                <img src="assets/img/8227.jpg" alt="8227">
                 <div class="card-body">
                     <div class="card-title">營收年增近25%！巨有科技(8227)NRE接單爆發性成長，需求火熱到客戶拿錢等設計！</div>
                     <div class="card-date">2025-06-03</div>
@@ -243,7 +240,7 @@ if (trim(strtolower($user['membership_plan'])) !== 'elite') {
             </div>
             <!-- 卡片3 -->
             <div class="column-card">
-                <img src="6462.jpg" alt="6462">
+                <img src="assets/img/6462.jpg" alt="6462">
                 <div class="card-body">
                     <div class="card-title">連續虧損16季還活著嗎？神盾(6462)加入三星、英特爾陣營，股價能重返300元？</div>
                     <div class="card-date">2025-06-03</div>

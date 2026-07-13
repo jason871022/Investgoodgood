@@ -9,10 +9,7 @@ if (!isset($_SESSION['user'])) {
 $account = $_SESSION['user']; // 用戶帳號
 
 // 資料庫連線
-$conn = new mysqli("localhost", "root", "root", "invest_db");
-if ($conn->connect_error) {
-    die("連線失敗：" . $conn->connect_error);
-}
+require_once __DIR__ . '/db.php';
 
 // 處理搜尋股票代號
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['stock_symbol'])) {

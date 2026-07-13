@@ -21,11 +21,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // 密碼加密
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-        // 資料庫連線（請根據你自己的設定修改）
-        $conn = new mysqli("localhost", "root", "root", "invest_db");
-        if ($conn->connect_error) {
-            die("連線失敗：" . $conn->connect_error);
-        }
+        // 資料庫連線
+        require_once __DIR__ . '/db.php';
 
         // 插入資料
         $stmt = $conn->prepare("INSERT INTO users (name, id_passport, email, account, password, phone, membership_plan) VALUES (?, ?, ?, ?, ?, ?, ?)");

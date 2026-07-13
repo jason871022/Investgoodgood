@@ -5,10 +5,7 @@ if (!isset($_SESSION['user']) || !isset($_POST['new_plan'])) {
     exit;
 }
 
-$conn = new mysqli("localhost", "root", "root", "invest_db");
-if ($conn->connect_error) {
-    die("連線失敗：" . $conn->connect_error);
-}
+require_once __DIR__ . '/db.php';
 
 $new_plan = $_POST['new_plan'];
 $account = $_SESSION['user'];
@@ -22,5 +19,5 @@ if ($stmt->execute()) {
 }
 
 $stmt->close();
-$conn->close();
+// 注意：不在此關閉 $conn，因為 payment.php 會 include 本檔後繼續使用同一連線
 ?>

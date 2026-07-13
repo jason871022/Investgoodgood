@@ -37,8 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $account = $_SESSION['user']; // 你登入時 session 設定的帳號
     $card_last4 = substr($card, -4); // 只存末四碼
 
-    // 寫入資料庫
-    $conn = new mysqli("localhost", "root", "root", "invest_db");
+    // 寫入資料庫（沿用 upgrade.php 已建立的 $conn）
+    require_once __DIR__ . '/db.php';
     $stmt = $conn->prepare("INSERT INTO payments (account, plan, card_last4, amount) VALUES (?, ?, ?, ?)");
     $stmt->bind_param("sssi", $account, $plan, $card_last4, $amount);
     $stmt->execute();

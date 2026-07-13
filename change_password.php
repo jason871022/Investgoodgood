@@ -13,8 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $current = $_POST['current_password'];
     $new = $_POST['new_password'];
 
-    $conn = new mysqli("localhost", "root", "root", "invest_db");
-    if ($conn->connect_error) die("連線失敗：" . $conn->connect_error);
+    require_once __DIR__ . '/db.php';
 
     $stmt = $conn->prepare("SELECT password FROM users WHERE account = ?");
     $stmt->bind_param("s", $account);

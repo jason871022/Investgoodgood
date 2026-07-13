@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# 記錄檔
+*.log
+
+# 本機環境設定（若日後把 db.php 帳密抽成 secret 檔，放這裡不進 git）
+/config/secret*.php
+/.env

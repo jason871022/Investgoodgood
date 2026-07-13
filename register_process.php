@@ -17,11 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-    $conn = new mysqli("localhost", "root", "root", "invest_db");
-
-    if ($conn->connect_error) {
-        die("❌ 資料庫連線失敗: " . $conn->connect_error);
-    }
+    require_once __DIR__ . '/db.php';
 
     $sql = "INSERT INTO users (name, id_passport, email, account, password, phone, membership_plan)
             VALUES (?, ?, ?, ?, ?, ?, ?)";
