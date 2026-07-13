@@ -1,35 +1,25 @@
 <?php
-// 共用頂部導覽列。依登入狀態切換右側選單。
-// 各頁只要 include 本檔即可，改導覽列只需改這一個檔。
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-$loggedIn = isset($_SESSION['user']);
+// 共用頂部導覽列（公開資訊網站，無帳號功能）。
+// 依目前頁面自動高亮對應的選單項目。
+$__cur = basename($_SERVER['SCRIPT_NAME'] ?? '');
+$__nav = [
+    'index.php'   => '首頁',
+    'stocks.php'  => '個股行情',
+    'columns.php' => '投資專欄',
+    'aboutus.php' => '關於',
+];
 ?>
-<header>
-    <div class="nav-left">
-        <ul>
-            <li><a href="home.php">首頁</a></li>
-            <li><a href="#">熱門排行</a></li>
-            <li><a href="watchlist.php">我的自選股</a></li>
-            <li><a href="elite.php">我的訂閱服務</a></li>
-        </ul>
-    </div>
-    <div class="nav-right">
-        <ul>
-            <?php if ($loggedIn): ?>
-                <li><a href="member.php">會員專區</a></li>
-                <li><a href="subscribe.php">訂閱功能</a></li>
-                <li><a href="#">通知中心</a></li>
-                <li><a href="logout.php">登出<?php
-                    if (!empty($_SESSION['name'])) {
-                        echo '（' . htmlspecialchars($_SESSION['name']) . '）';
-                    }
-                ?></a></li>
-            <?php else: ?>
-                <li><a href="login.php">登入/註冊</a></li>
-                <li><a href="subscribe.php">訂閱功能</a></li>
-            <?php endif; ?>
-        </ul>
-    </div>
+<header class="site-header">
+    <nav class="nav">
+        <a class="brand" href="index.php">
+            <span class="logo-dot"></span>
+            <span>投資<span class="grad-text">股股</span></span>
+        </a>
+        <button class="nav-toggle" aria-label="選單" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+        <div class="nav-links" id="navlinks">
+            <?php foreach ($__nav as $file => $label): ?>
+                <a href="<?= $file ?>"<?= $__cur === $file ? ' class="active"' : '' ?>><?= $label ?></a>
+            <?php endforeach; ?>
+        </div>
+    </nav>
 </header>
