@@ -16,23 +16,26 @@
 ```
 investgoodgood/
 ├── db.php              # 全站唯一資料庫連線設定（支援環境變數覆蓋）
-├── index.php           # 首頁（hero + 市場指數 + 熱門股 + 專欄 + 新聞）
+├── index.php           # 首頁（hero + 盤面概況 + 熱門股 + 專欄 + 真實新聞）
 ├── stocks.php          # 個股行情列表（可搜尋，資料來自 stocks 表）
-├── columns.php         # 投資專欄列表 / column_2317.php 專欄文章
+├── columns.php         # 投資專欄列表 / column.php 單篇文章（?slug=）
 ├── aboutus.php         # 關於我們
+├── data/articles.php   # 專欄文章資料（之後由 Obsidian 筆記匯入沿用此結構）
+├── lib/news.php        # 真實新聞抓取（Google News RSS，含檔案快取）
+├── scripts/update_stocks.py  # 永豐 Shioaji API → 寫入 stocks 表（接線範本）
 ├── partials/
 │   ├── styles.css      # 深色主題設計系統（全站共用，改視覺只改這裡）
-│   ├── head.php        # 共用 <head>
-│   ├── header.php      # 共用導覽列
-│   └── footer.php      # 共用頁尾
-├── assets/img/         # 圖片素材
-├── start-local.sh      # 一鍵啟動本機執行
-├── stop-local.sh
+│   ├── head.php header.php footer.php   # 共用 <head> / 導覽列 / 頁尾
+├── assets/img/         # 圖片素材（含專欄封面 SVG）
+├── cache/              # 新聞快取（不進版控）
+├── .env.example        # 環境變數範本（複製為 .env 填入 API 金鑰）
+├── start-local.sh stop-local.sh          # 本機一鍵啟動/停止
 └── legacy/             # 已移除的帳號/付費功能與早期測試檔（保留備查）
 ```
 
 > 帳號、登入、會員、訂閱付費等功能已移除並保留在 `legacy/`，網站現為純公開資訊站。
-> 個股行情之後將改接永豐 API、專欄文章將由 Obsidian 筆記匯入、市場新聞接真實來源。
+> 新聞已接真實來源（Google News RSS）。個股行情之後將由 `scripts/update_stocks.py`
+> 接永豐 Shioaji API 灌入 `stocks` 表；專欄文章之後由 Obsidian 筆記匯入 `data/articles.php`。
 
 ## 本機執行（免 MAMP 介面，推薦）
 

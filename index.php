@@ -1,20 +1,32 @@
 <?php
-// 首頁（公開）。載入資料庫以顯示熱門股。
+// 首頁（公開）。
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/lib/news.php';
+$articles = require __DIR__ . '/data/articles.php';
 
-// 熱門股：依成交量取前 6 檔
-$hot = [];
+// 取全部個股，用來算盤面概況與熱門股
+$all = [];
 $res = $conn->query("SELECT stock_symbol, stock_name, current_price, price_change, volume
-                     FROM stocks ORDER BY volume DESC LIMIT 6");
-if ($res) { while ($r = $res->fetch_assoc()) { $hot[] = $r; } }
+                     FROM stocks ORDER BY volume DESC");
+if ($res) { while ($r = $res->fetch_assoc()) { $all[] = $r; } }
 
-// 靜態市場指數（之後可接永豐 API）
-$indices = [
-    ['name' => '加權指數', 'value' => '23,180.42', 'chg' => '+185.30', 'pct' => '+0.81%', 'dir' => 'up'],
-    ['name' => '櫃買指數', 'value' => '265.18',    'chg' => '-1.24',   'pct' => '-0.47%', 'dir' => 'down'],
-    ['name' => '台指期',   'value' => '23,205',    'chg' => '+210',    'pct' => '+0.91%', 'dir' => 'up'],
-    ['name' => '道瓊指數', 'value' => '43,870.35', 'chg' => '+320.10', 'pct' => '+0.74%', 'dir' => 'up'],
-];
+// 盤面概況（真實由資料庫計算，非假資料）
+$up = $down = $flat = 0; $sumPct = 0.0; $totalVol = 0;
+foreach ($all as $s) {
+    $c = (float)$s['price_change'];
+    if ($c > 0) $up++; elseif ($c < 0) $down++; else $flat++;
+    if ((float)$s['current_price'] != 0) $sumPct += $c / (float)$s['current_price'] * 100;
+    $totalVol += (int)$s['volume'];
+}
+$n = max(count($all), 1);
+$avgPct = $sumPct / $n;
+$hot = array_slice($all, 0, 6);
+
+// 最新專欄（取前 3 篇）
+$latest = array_slice($articles, 0, 3, true);
+
+// 真實新聞
+$news = fetch_news(6);
 
 $pageTitle = null;
 include __DIR__ . '/partials/head.php';
@@ -36,7 +48,7 @@ include __DIR__ . '/partials/header.php';
             <a href="stocks.php?q=2330">台積電</a>
             <a href="stocks.php?q=2317">鴻海</a>
             <a href="stocks.php?q=2454">聯發科</a>
-            <a href="stocks.php?q=3008">大立光</a>
+            <a href="stocks.php?q=2382">廣達</a>
         </div>
     </div>
 </section>
@@ -44,19 +56,31 @@ include __DIR__ . '/partials/header.php';
 <main>
     <div class="container">
 
-        <!-- 市場指數 -->
-        <h2 class="section-title"><span class="bar"></span>市場指數</h2>
+        <!-- 盤面概況（由資料庫實算） -->
+        <h2 class="section-title"><span class="bar"></span>盤面概況</h2>
         <div class="index-grid">
-            <?php foreach ($indices as $ix): ?>
-                <div class="card index-card">
-                    <div class="name"><?= htmlspecialchars($ix['name']) ?></div>
-                    <div class="value mono <?= $ix['dir'] ?>"><?= htmlspecialchars($ix['value']) ?></div>
-                    <div class="chg mono <?= $ix['dir'] ?>">
-                        <?= $ix['dir'] === 'up' ? '▲' : '▼' ?>
-                        <?= htmlspecialchars($ix['chg']) ?> (<?= htmlspecialchars($ix['pct']) ?>)
-                    </div>
+            <div class="card index-card">
+                <div class="name">上漲家數</div>
+                <div class="value mono up"><?= $up ?></div>
+                <div class="chg">共 <?= count($all) ?> 檔</div>
+            </div>
+            <div class="card index-card">
+                <div class="name">下跌家數</div>
+                <div class="value mono down"><?= $down ?></div>
+                <div class="chg">平盤 <?= $flat ?> 檔</div>
+            </div>
+            <div class="card index-card">
+                <div class="name">平均漲跌幅</div>
+                <div class="value mono <?= $avgPct >= 0 ? 'up' : 'down' ?>">
+                    <?= $avgPct >= 0 ? '+' : '' ?><?= number_format($avgPct, 2) ?>%
                 </div>
-            <?php endforeach; ?>
+                <div class="chg"><?= $avgPct >= 0 ? '偏多' : '偏空' ?></div>
+            </div>
+            <div class="card index-card">
+                <div class="name">總成交量</div>
+                <div class="value mono"><?= number_format($totalVol) ?></div>
+                <div class="chg">收錄個股加總</div>
+            </div>
         </div>
 
         <!-- 熱門股 -->
@@ -68,23 +92,23 @@ include __DIR__ . '/partials/header.php';
             <?php if (empty($hot)): ?>
                 <div class="empty">目前沒有個股資料。</div>
             <?php else: foreach ($hot as $s):
-                $up = $s['price_change'] >= 0;
-                $dir = $up ? 'up' : 'down';
+                $isUp = $s['price_change'] >= 0;
+                $dir = $isUp ? 'up' : 'down';
                 $pct = $s['current_price'] != 0 ? round($s['price_change'] / $s['current_price'] * 100, 2) : 0;
             ?>
-                <div class="card stock-card">
+                <a class="card stock-card" href="stocks.php?q=<?= urlencode($s['stock_symbol']) ?>">
                     <div class="top">
                         <div>
                             <div class="sym"><?= htmlspecialchars($s['stock_symbol']) ?></div>
                             <div class="nm"><?= htmlspecialchars($s['stock_name']) ?></div>
                         </div>
-                        <span class="pill <?= $dir ?>"><?= $up ? '▲' : '▼' ?> <?= $pct ?>%</span>
+                        <span class="pill <?= $dir ?>"><?= $isUp ? '▲' : '▼' ?> <?= $pct ?>%</span>
                     </div>
                     <div class="price mono <?= $dir ?>"><?= number_format($s['current_price'], 2) ?></div>
                     <div class="mono <?= $dir ?>" style="font-weight:700;">
-                        <?= $up ? '+' : '' ?><?= number_format($s['price_change'], 2) ?>
+                        <?= $isUp ? '+' : '' ?><?= number_format($s['price_change'], 2) ?>
                     </div>
-                </div>
+                </a>
             <?php endforeach; endif; ?>
         </div>
 
@@ -94,53 +118,35 @@ include __DIR__ . '/partials/header.php';
             <a href="columns.php">更多文章 →</a>
         </div>
         <div class="column-grid">
-            <a class="card column-card" href="column_2317.php">
-                <img class="thumb" src="assets/img/2317.jpg" alt="鴻海">
-                <div class="body">
-                    <span class="tag">產業分析</span>
-                    <h3>鴻海(2317)全力鞏固輝達訂單　德州兩工廠簽約一次租十年</h3>
-                    <div class="date">2025-06-04</div>
-                </div>
-            </a>
-            <a class="card column-card" href="columns.php">
-                <img class="thumb" src="assets/img/8227.jpg" alt="巨有科技">
-                <div class="body">
-                    <span class="tag">個股觀察</span>
-                    <h3>營收年增近25%！巨有科技(8227)NRE 接單爆發性成長</h3>
-                    <div class="date">2025-06-03</div>
-                </div>
-            </a>
-            <a class="card column-card" href="columns.php">
-                <img class="thumb" src="assets/img/6462.jpg" alt="神盾">
-                <div class="body">
-                    <span class="tag">籌碼焦點</span>
-                    <h3>連虧16季還活著嗎？神盾(6462)加入三星、英特爾陣營</h3>
-                    <div class="date">2025-06-03</div>
-                </div>
-            </a>
+            <?php foreach ($latest as $slug => $a): ?>
+                <a class="card column-card" href="column.php?slug=<?= urlencode($slug) ?>">
+                    <img class="thumb" src="<?= htmlspecialchars($a['image']) ?>" alt="">
+                    <div class="body">
+                        <span class="tag"><?= htmlspecialchars($a['tag']) ?></span>
+                        <h3><?= htmlspecialchars($a['title']) ?></h3>
+                        <div class="date"><?= htmlspecialchars($a['date']) ?></div>
+                    </div>
+                </a>
+            <?php endforeach; ?>
         </div>
 
-        <!-- 最新新聞 -->
+        <!-- 最新新聞（真實 RSS） -->
         <div class="section-head">
             <h2 class="section-title"><span class="bar"></span>最新股市新聞</h2>
-            <span class="note">靜態示意，之後可接真實新聞來源</span>
+            <span class="note">來源：Google 新聞 · 台股</span>
         </div>
         <div class="card news-list">
-            <div class="news-item">
-                <h4>台積電法說會前跌6元至849元　台股挫逾百點</h4>
-                <p>美國宣布新的晶片出口管制，加上聯準會主席談話提高市場對關稅貿易戰的擔憂。</p>
-                <div class="src">來源：靜態示意</div>
-            </div>
-            <div class="news-item">
-                <h4>聯發科發重訊！第一季財報暨營運線上法說會登場</h4>
-                <p>IC 設計大廠聯發科將公布最新一季財務報告與下一季業績展望。</p>
-                <div class="src">來源：靜態示意</div>
-            </div>
-            <div class="news-item">
-                <h4>鮑威爾：美聯儲隨時準備提供美元流動性</h4>
-                <p>美聯儲已準備好在必要時透過與其他央行的互換額度提供美元流動性。</p>
-                <div class="src">來源：靜態示意</div>
-            </div>
+            <?php if (empty($news)): ?>
+                <div class="empty" style="padding:30px;">新聞暫時無法載入，請稍後再試。</div>
+            <?php else: foreach ($news as $it): ?>
+                <a class="news-item" href="<?= htmlspecialchars($it['link']) ?>" target="_blank" rel="noopener" style="display:block;">
+                    <h4><?= htmlspecialchars($it['title']) ?></h4>
+                    <div class="src">
+                        <?= $it['source'] !== '' ? htmlspecialchars($it['source']) : '新聞來源' ?>
+                        <?= $it['date'] !== '' ? ' · ' . htmlspecialchars($it['date']) : '' ?>
+                    </div>
+                </a>
+            <?php endforeach; endif; ?>
         </div>
 
     </div>
