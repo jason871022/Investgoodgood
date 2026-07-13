@@ -1,3 +1,4 @@
+<?php if (session_status() === PHP_SESSION_NONE) session_start(); ?>
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -91,24 +92,7 @@
 </head>
 <body>
     <!-- Header Section -->
-    <header>
-        <div class="nav-left">
-            <ul>
-                <li><a href="home.php">首頁</a></li>
-                <li><a href="#">熱門排行</a></li>
-                <li><a href="watchlist.php">我的自選股</a></li>
-                <li><a href="elite.php">我的訂閱服務</a></li>
-            </ul>
-        </div>
-        <div class="nav-right">
-            <ul>
-                <li><a href="login.php">登入/註冊</a></li>
-                <li><a href="member.php">會員專區</a></li>
-                <li><a href="subscribe.php">訂閱功能</a></li>
-                <li><a href="#">通知中心</a></li>
-            </ul>
-        </div>
-    </header>
+    <?php include __DIR__ . '/partials/header.php'; ?>
     <div class="main-content">
         <h1>鴻海全力鞏固輝達訂單 德州兩工廠簽約一次租十年</h1>
         <!-- 插入圖片 -->
@@ -127,15 +111,6 @@
         <a class="back" href="elite.php">← 返回專欄列表</a>
     </div>
     <!-- Footer -->
-    <footer>
-        <ul>
-            <li><a href="aboutus.php">關於投資股股</a></li>
-            <li><a href="#">最新消息</a></li>
-            <li><a href="#">隱私權政策</a></li>
-        </ul>
-        <div class="copyright">
-            <p>版權宣告：企管所 R46131111 李昶昇</p>
-        </div>
-    </footer>
+    <?php include __DIR__ . '/partials/footer.php'; ?>
 </body>
 </html>

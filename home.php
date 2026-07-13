@@ -309,34 +309,13 @@ if (!isset($_SESSION['user'])) {
 <body>
 
     <!-- Header Section -->
-    <header style="display: flex; justify-content: space-between; align-items: center; background-color: #333; color: white; padding: 20px 60px; height: 80px;">
-        <div class="header-left" style="display: flex; align-items: center;">
-            
-            <div class="nav-left">
-                <ul>
-                    <li><a href="home.php">首頁</a></li>
-                    <li><a href="#">熱門排行</a></li>
-                    <li><a href="watchlist.php">我的自選股</a></li>
-                    <li><a href="elite.php">我的訂閱服務</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="nav-right">
-    <ul>
-        <li><a href="login.php">登入/註冊</a></li>
-        <li><a href="member.php">會員專區</a></li>
-        <li><a href="subscribe.php">訂閱功能</a></li>
-        <li><a href="#">通知中心</a></li>
-    </ul>
-</div>
-
-    </header>
+    <?php include __DIR__ . '/partials/header.php'; ?>
 
     <!-- 中央區域：Logo 和 搜尋框 -->
     <div class="center-content" style="display: flex; flex-direction: column; align-items: center; padding: 40px;">
         <div class="search-section" style="margin-bottom: 15px;">
-            <form>
-                <input type="text" placeholder="輸入公司名稱或代號..." style="width: 350px; padding: 14px 20px; border-radius: 8px 0 0 8px; border: 1px solid #ddd; font-size: 18px; outline: none;">
+            <form action="watchlist.php" method="get">
+                <input type="text" name="stock_symbol" placeholder="輸入公司名稱或代號..." style="width: 350px; padding: 14px 20px; border-radius: 8px 0 0 8px; border: 1px solid #ddd; font-size: 18px; outline: none;">
                 <button type="submit" style="padding: 14px 28px; border-radius: 0 8px 8px 0; border: none; background: #ff9800; color: #fff; font-size: 18px; cursor: pointer; transition: background 0.2s;">搜尋</button>
             </form>
         </div>
@@ -413,16 +392,7 @@ if (!isset($_SESSION['user'])) {
 
 
     <!-- 底部區域 -->
-    <footer>
-        <ul>
-            <li><a href="aboutus.php">關於投資股股</a></li>
-            <li><a href="#">最新消息</a></li>
-            <li><a href="#">隱私權政策</a></li>
-        </ul>
-        <div class="copyright">
-            <p>版權宣告：企管所 R46131111 李昶昇</p>
-        </div>
-    </footer>
+    <?php include __DIR__ . '/partials/footer.php'; ?>
 
 </body>
 </html>

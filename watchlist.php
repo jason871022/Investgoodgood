@@ -68,8 +68,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($stock_data['symbol'])) {
 }
 
 // 處理移除自選股
-if (isset($_GET['remove']) && !empty($_GET['remove'])) {
-    $remove_symbol = $_GET['remove'];
+if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST['remove'])) {
+    $remove_symbol = $_POST['remove'];
     // 使用已存在的資料庫連線
     $sql_remove = "DELETE FROM watchlist WHERE account = ? AND stock_symbol = ?";
     $stmt_remove = $conn->prepare($sql_remove);
@@ -362,24 +362,7 @@ $conn->close();
 <body>
 
 <!-- Header Section -->
-<header>
-    <div class="nav-left">
-        <ul>
-            <li><a href="home.php">首頁</a></li>
-            <li><a href="#">熱門排行</a></li>
-            <li><a href="watchlist.php">我的自選股</a></li>
-            <li><a href="elite.php">我的訂閱服務</a></li>
-        </ul>
-    </div>
-    <div class="nav-right">
-        <ul>
-            <li><a href="login.php">登入/註冊</a></li>
-            <li><a href="member.php">會員專區</a></li>
-            <li><a href="subscribe.php">訂閱功能</a></li>
-            <li><a href="#">通知中心</a></li>
-        </ul>
-    </div>
-</header>
+<?php include __DIR__ . '/partials/header.php'; ?>
 
 <!-- 內容區 -->
 <div class="container">
@@ -388,7 +371,7 @@ $conn->close();
         <div style="display: flex; align-items: center; gap: 20px;">
             <div class="search-box">
                 <form method="POST">
-                    <input type="text" name="stock_symbol" placeholder="輸入股票代號或名稱..." required>
+                    <input type="text" name="stock_symbol" placeholder="輸入股票代號或名稱..." value="<?= htmlspecialchars($_GET['stock_symbol'] ?? '') ?>" required>
                     <button type="submit">新增</button>
                 </form>
             </div>
@@ -442,7 +425,7 @@ $conn->close();
             </div>
             <div class="stock-actions">
                 <button class="btn-details">查看詳情</button>
-                <form method="get" action="" style="display:inline;">
+                <form method="post" action="" style="display:inline;">
                     <input type="hidden" name="remove" value="<?= htmlspecialchars($stock['stock_symbol']) ?>">
                     <button type="submit" class="btn-remove" onclick="return confirm('確定要移除這支自選股嗎？');">移除自選股</button>
                 </form>
@@ -456,16 +439,7 @@ $conn->close();
 </div>
 
 <!-- Footer -->
-<footer>
-    <ul>
-        <li><a href="aboutus.php">關於投資股股</a></li>
-        <li><a href="#">最新消息</a></li>
-        <li><a href="#">隱私權政策</a></li>
-    </ul>
-    <div class="copyright">
-        <p>版權宣告：企管所 R46131111 李昶昇</p>
-    </div>
-</footer>
+<?php include __DIR__ . '/partials/footer.php'; ?>
 
 </body>
 </html>
