@@ -8,6 +8,25 @@ $pageTitle = isset($pageTitle) ? $pageTitle . ' — 投資股股' : '投資股�
 ?><!DOCTYPE html>
 <html lang="zh-TW">
 <head>
+    <script>
+    // 盡早套用主題，避免載入時閃一下（FOUC）。優先讀使用者選擇，其次跟隨系統。
+    (function () {
+        try {
+            var q = new URLSearchParams(location.search).get('theme');   // 可用 ?theme=light 覆蓋
+            var t = (q === 'light' || q === 'dark') ? q : localStorage.getItem('theme');
+            if (t !== 'light' && t !== 'dark') {
+                t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+    })();
+    function toggleTheme() {
+        var cur  = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        var next = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+    }
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="投資股股 InvestGoodGood — 台股行情、個股資訊與投資專欄">

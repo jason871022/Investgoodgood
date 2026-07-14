@@ -3,7 +3,10 @@
    全站共用這一份 CSS。改視覺只需改這裡。
    ============================================================ */
 
+/* ===== 深色模式（預設） ===== */
 :root {
+    color-scheme: dark;
+
     /* 底色與層次 */
     --bg:        #0b1220;   /* 頁面最底 */
     --bg-2:      #0f172a;   /* 次層 */
@@ -11,9 +14,13 @@
     --panel-solid: #131c31;
     --border:    rgba(148, 163, 184, 0.16);
     --border-glow: rgba(56, 189, 248, 0.35);
+    --header-bg: rgba(11, 18, 32, 0.72);
+    --footer-bg: rgba(8, 13, 24, 0.60);
+    --thead-bg:  #101a2e;
 
     /* 文字 */
     --text:      #e6edf7;
+    --text-soft: #c7d2e3;   /* 內文段落 */
     --muted:     #93a4bd;
     --dim:       #64748b;
 
@@ -21,6 +28,7 @@
     --accent:    #38bdf8;
     --accent-2:  #6366f1;
     --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+    --btn-text:  #06121f;   /* 主要按鈕文字（配亮色漸層） */
 
     /* 漲跌（台股慣例：漲紅、跌綠；要對調只需改這兩個變數） */
     --up:        #fb5b6d;
@@ -30,6 +38,37 @@
     --radius-sm: 10px;
     --shadow:    0 8px 30px rgba(0, 0, 0, 0.35);
     --shadow-glow: 0 0 0 1px var(--border), 0 8px 30px rgba(2, 6, 23, 0.5);
+}
+
+/* ===== 白天模式 ===== */
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --bg:        #eef2f8;
+    --bg-2:      #ffffff;
+    --panel:     #ffffff;
+    --panel-solid: #ffffff;
+    --border:    rgba(15, 23, 42, 0.10);
+    --border-glow: rgba(14, 165, 233, 0.45);
+    --header-bg: rgba(255, 255, 255, 0.82);
+    --footer-bg: rgba(248, 250, 252, 0.85);
+    --thead-bg:  #f1f5f9;
+
+    --text:      #0f172a;
+    --text-soft: #334155;
+    --muted:     #475569;
+    --dim:       #94a3b8;
+
+    --accent:    #0ea5e9;
+    --accent-2:  #4f46e5;
+    --accent-grad: linear-gradient(135deg, #0ea5e9 0%, #4f46e5 100%);
+    --btn-text:  #ffffff;
+
+    --up:        #e11d48;
+    --down:      #16a34a;
+
+    --shadow:    0 8px 24px rgba(2, 6, 23, 0.08);
+    --shadow-glow: 0 0 0 1px var(--border), 0 8px 24px rgba(2, 6, 23, 0.10);
 }
 
 * { box-sizing: border-box; }
@@ -96,7 +135,7 @@ main { flex: 1 0 auto; padding: 40px 0 64px; }
 /* ---------- 導覽列 ---------- */
 .site-header {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(11, 18, 32, 0.72);
+    background: var(--header-bg);
     backdrop-filter: saturate(160%) blur(14px);
     -webkit-backdrop-filter: saturate(160%) blur(14px);
     border-bottom: 1px solid var(--border);
@@ -129,12 +168,27 @@ main { flex: 1 0 auto; padding: 40px 0 64px; }
 
 .nav-toggle { display: none; }
 
+/* 右側群組 + 日夜切換按鈕 */
+.nav-end { display: flex; align-items: center; gap: 10px; }
+.theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); cursor: pointer; font-size: 17px; line-height: 1;
+    transition: color .15s, border-color .15s, background .15s;
+}
+.theme-toggle:hover { color: var(--text); border-color: var(--border-glow); background: rgba(148,163,184,0.10); }
+.theme-toggle .moon { display: none; }
+.theme-toggle .sun  { display: inline; }
+:root[data-theme="light"] .theme-toggle .sun  { display: none; }
+:root[data-theme="light"] .theme-toggle .moon { display: inline; }
+
 /* ---------- 按鈕 ---------- */
 .btn {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 11px 20px; border-radius: 12px; border: 0;
     font-size: 15px; font-weight: 700; cursor: pointer;
-    color: #06121f; background: var(--accent-grad);
+    color: var(--btn-text); background: var(--accent-grad);
     box-shadow: 0 6px 20px rgba(56, 189, 248, 0.28);
     transition: transform .15s, box-shadow .15s;
 }
@@ -210,7 +264,7 @@ main { flex: 1 0 auto; padding: 40px 0 64px; }
 .search input::placeholder { color: var(--dim); }
 .search button {
     border: 0; cursor: pointer; padding: 0 22px; font-weight: 700; font-size: 15px;
-    color: #06121f; background: var(--accent-grad);
+    color: var(--btn-text); background: var(--accent-grad);
 }
 .hot-tags { margin-top: 16px; font-size: 14px; color: var(--dim); }
 .hot-tags a {
@@ -262,7 +316,7 @@ table.quote { width: 100%; border-collapse: collapse; min-width: 720px; backgrou
 table.quote th, table.quote td { padding: 14px 16px; text-align: right; white-space: nowrap; }
 table.quote th:first-child, table.quote td:first-child { text-align: left; }
 table.quote thead th {
-    position: sticky; top: 0; background: #101a2e; color: var(--muted);
+    position: sticky; top: 0; background: var(--thead-bg); color: var(--muted);
     font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--border);
 }
 table.quote tbody tr { border-top: 1px solid var(--border); transition: background .12s; }
@@ -300,18 +354,18 @@ table.quote .sym { color: var(--dim); font-size: 12px; }
 .article .meta { color: var(--dim); font-size: 14px; margin-bottom: 22px; }
 .article img.hero-img { width: 100%; border-radius: var(--radius); margin: 6px 0 26px; border: 1px solid var(--border); }
 .article h3 { margin: 30px 0 10px; font-size: 20px; color: var(--accent); }
-.article p { color: #c7d2e3; margin: 0 0 16px; }
+.article p { color: var(--text-soft); margin: 0 0 16px; }
 
 /* ---------- 通用 prose（關於頁） ---------- */
-.prose p { color: #c7d2e3; margin: 0 0 16px; }
+.prose p { color: var(--text-soft); margin: 0 0 16px; }
 .prose h2 { color: var(--accent); font-size: 20px; margin: 26px 0 10px; }
-.prose ul { color: #c7d2e3; padding-left: 20px; }
+.prose ul { color: var(--text-soft); padding-left: 20px; }
 .prose li { margin-bottom: 8px; }
 
 /* ---------- Footer ---------- */
 .site-footer {
     border-top: 1px solid var(--border);
-    background: rgba(8, 13, 24, 0.6);
+    background: var(--footer-bg);
     padding: 30px 0;
     margin-top: auto;
 }
