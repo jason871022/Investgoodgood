@@ -8,3 +8,4 @@
 /config/secret*.php
 /.env
 cache/
+venv/
