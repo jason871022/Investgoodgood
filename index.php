@@ -96,7 +96,7 @@ include __DIR__ . '/partials/header.php';
                 $dir = $isUp ? 'up' : 'down';
                 $pct = $s['current_price'] != 0 ? round($s['price_change'] / $s['current_price'] * 100, 2) : 0;
             ?>
-                <a class="card stock-card" href="stocks.php?q=<?= urlencode($s['stock_symbol']) ?>">
+                <a class="card stock-card" href="stock.php?symbol=<?= urlencode($s['stock_symbol']) ?>">
                     <div class="top">
                         <div>
                             <div class="sym"><?= htmlspecialchars($s['stock_symbol']) ?></div>

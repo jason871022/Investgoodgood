@@ -7,8 +7,8 @@
  * （例如鉅亨網 cnyes、Yahoo 股市、經濟日報等任何 RSS）。
  */
 
-function fetch_news(int $limit = 6): array {
-    $cacheFile = __DIR__ . '/../cache/news.json';
+function fetch_news(int $limit = 6, string $query = '台股 股市'): array {
+    $cacheFile = __DIR__ . '/../cache/news_' . md5($query) . '.json';
     $ttl = 900; // 快取 15 分鐘，避免每次開頁都對外抓
 
     if (is_file($cacheFile) && (time() - filemtime($cacheFile) < $ttl)) {
@@ -16,7 +16,7 @@ function fetch_news(int $limit = 6): array {
         if (is_array($cached)) return array_slice($cached, 0, $limit);
     }
 
-    $items = _news_fetch_rss();
+    $items = _news_fetch_rss($query);
     if ($items) {
         @mkdir(dirname($cacheFile), 0775, true);
         @file_put_contents($cacheFile, json_encode($items, JSON_UNESCAPED_UNICODE));
@@ -31,9 +31,9 @@ function fetch_news(int $limit = 6): array {
     return [];
 }
 
-function _news_fetch_rss(): array {
+function _news_fetch_rss(string $query = '台股 股市'): array {
     $url = 'https://news.google.com/rss/search?' . http_build_query([
-        'q'    => '台股 股市',
+        'q'    => $query,
         'hl'   => 'zh-TW',
         'gl'   => 'TW',
         'ceid' => 'TW:zh-Hant',

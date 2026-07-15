@@ -55,7 +55,7 @@ include __DIR__ . '/partials/header.php';
                     $dir = $up ? 'up' : 'down';
                     $pct = $s['current_price'] != 0 ? round($s['price_change'] / $s['current_price'] * 100, 2) : 0;
                 ?>
-                    <div class="card stock-card">
+                    <a class="card stock-card" href="stock.php?symbol=<?= urlencode($s['stock_symbol']) ?>" style="display:block;">
                         <div class="top">
                             <div>
                                 <div class="sym"><?= htmlspecialchars($s['stock_symbol']) ?> · 上市</div>
@@ -73,7 +73,7 @@ include __DIR__ . '/partials/header.php';
                             <div><div class="k">殖利率</div><div class="v mono"><?= number_format($s['dividend_yield'], 2) ?>%</div></div>
                             <div><div class="k">52週高</div><div class="v mono"><?= number_format($s['high_52w'], 2) ?></div></div>
                         </div>
-                    </div>
+                    </a>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
