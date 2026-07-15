@@ -107,6 +107,31 @@ def import_stock_notes():
     print(f"個股近況：{len(out)} 檔 → data/stock_notes.json")
 
 
+def build_watchlist():
+    """把「個股」資料夾裡有筆記的股票，自動寫進 data/watchlist.txt（保留既有手動項目）。"""
+    src = BASE / "個股"
+    wlfile = DATA / "watchlist.txt"
+    entries = {}
+    if wlfile.is_file():                       # 保留現有（含手動加的）
+        for line in wlfile.read_text(encoding="utf-8").splitlines():
+            code = line.split("#", 1)[0].strip()
+            if code:
+                entries[code] = line.split("#", 1)[1].strip() if "#" in line else ""
+    for note in sorted(src.glob("*/_近況.md")):
+        folder = note.parent.name
+        code = folder.split(" ", 1)[0].strip()
+        name = folder.split(" ", 1)[1].strip() if " " in folder else ""
+        if code and code not in entries:
+            entries[code] = name
+    lines = ["# 觀察清單：由 Obsidian 個股筆記自動產生（＋保留手動項目）。",
+             "# 新增筆記後跑 scripts/sync_all.sh，網站就會收錄該股。"]
+    for code in sorted(entries, key=lambda c: (len(c), c)):
+        lines.append(f"{code}   # {entries[code]}".rstrip())
+    wlfile.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"觀察清單：{len(entries)} 檔 → data/watchlist.txt")
+
+
 if __name__ == "__main__":
+    build_watchlist()
     import_columns()
     import_stock_notes()
