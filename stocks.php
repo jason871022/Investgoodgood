@@ -35,7 +35,7 @@ include __DIR__ . '/partials/header.php';
         <p style="color:var(--muted); margin:0 0 22px;">
             <?= $q !== ''
                 ? '「' . htmlspecialchars($q) . '」的搜尋結果，共 ' . count($stocks) . ' 檔'
-                : '目前收錄 ' . count($stocks) . ' 檔個股（資料來源之後將接永豐 API）' ?>
+                : '目前收錄 ' . count($stocks) . ' 檔個股 · 即時報價來自永豐 API、基本面來自 yfinance' ?>
         </p>
 
         <form class="search" style="max-width:520px; margin:0 0 30px;" action="stocks.php" method="get">

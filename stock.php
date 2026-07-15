@@ -16,6 +16,16 @@ if ($symbol !== '') {
 $pageTitle = $s ? "{$s['stock_name']}（{$s['stock_symbol']}）" : '找不到個股';
 $news = $s ? fetch_news(6, $s['stock_name'] . ' 股票') : [];
 
+// 該檔的研究筆記（由 Obsidian _近況 匯入）
+$note = null;
+$notesFile = __DIR__ . '/data/stock_notes.json';
+if ($s && is_file($notesFile)) {
+    $notes = json_decode((string)file_get_contents($notesFile), true);
+    if (is_array($notes)) {
+        $note = $notes[$s['stock_symbol']] ?? null;
+    }
+}
+
 // 格式化工具
 function fmt_big($v) {           // 大額金額 → 兆 / 億
     $v = (float)$v;
@@ -146,14 +156,21 @@ include __DIR__ . '/partials/header.php';
             <?php endforeach; endif; ?>
         </div>
 
-        <!-- 研究筆記（待接 Obsidian） -->
+        <!-- 研究筆記（由 Obsidian 近況匯入） -->
         <div class="section-head">
             <h2 class="section-title"><span class="bar"></span>我的研究筆記</h2>
-            <span class="note">待接 Obsidian 筆記庫</span>
+            <?php if ($note): ?><span class="note">整理自公開券商報告<?= !empty($note['date']) ? ' · ' . htmlspecialchars($note['date']) : '' ?></span><?php endif; ?>
         </div>
-        <div class="card" style="padding:40px; text-align:center; color:var(--muted);">
-            📝 這裡之後會顯示你 Obsidian 裡與 <?= htmlspecialchars($s['stock_name']) ?> 相關的筆記。
-        </div>
+        <?php if ($note): ?>
+            <div class="card" style="padding:26px;">
+                <div class="note-html"><?= $note['html'] ?></div>
+                <p class="note" style="margin-top:18px;">※ 個人研讀筆記，非投資建議；投資有風險，決策請自行評估。</p>
+            </div>
+        <?php else: ?>
+            <div class="card" style="padding:40px; text-align:center; color:var(--muted);">
+                📝 目前還沒有 <?= htmlspecialchars($s['stock_name']) ?> 的研究筆記。
+            </div>
+        <?php endif; ?>
 
     <?php endif; ?>
     </div>

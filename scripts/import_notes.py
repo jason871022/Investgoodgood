@@ -1,120 +1,112 @@
 #!/usr/bin/env python3
 """
-把 Obsidian 的個股 _近況.md 筆記，轉成網站專欄（data/columns.json）。
+把 Obsidian 筆記轉成網站內容（只處理「你自己寫的」筆記）：
+  - resources/券商報告/_產業MOC/*.md   → data/columns.json     （投資專欄＝產業分析）
+  - resources/券商報告/個股/*/_近況.md → data/stock_notes.json （顯示在個股詳情頁）
 
-只處理「你自己寫的」_近況 摘要，不碰券商報告原文。
-用法：
-    python scripts/import_notes.py                # 預設匯入 12 篇（示範）
-    IMPORT_LIMIT=0 python scripts/import_notes.py  # 0 = 全部匯入
-    VAULT=/path/to/vault python scripts/import_notes.py
+不處理券商報告原文。用法：
+    source venv/bin/activate
+    python scripts/import_notes.py
 """
 import os
 import re
 import json
 from pathlib import Path
 
+import markdown as md
+
 VAULT = Path(os.getenv("VAULT", "/Users/lichangsheng/projects/second-brain"))
-NOTES_DIR = VAULT / "resources" / "券商報告" / "個股"
-OUT = Path(__file__).resolve().parent.parent / "data" / "columns.json"
-LIMIT = int(os.getenv("IMPORT_LIMIT", "12"))
+BASE = VAULT / "resources" / "券商報告"
+DATA = Path(__file__).resolve().parent.parent / "data"
+
+MD_EXT = ["tables", "sane_lists", "fenced_code"]
 
 
 def parse_frontmatter(text):
-    fm = {}
-    body = text
+    fm, body = {}, text
     if text.startswith("---"):
         end = text.find("\n---", 3)
         if end != -1:
-            block = text[3:end]
-            body = text[end + 4:]
-            for line in block.splitlines():
+            for line in text[3:end].splitlines():
                 if ":" in line:
                     k, v = line.split(":", 1)
                     fm[k.strip()] = v.strip()
+            body = text[end + 4:]
     return fm, body
 
 
-def clean(s):
-    s = re.sub(r"\[\[([^\]|]*\|)?([^\]]*)\]\]", r"\2", s)   # [[a|b]] -> b
-    s = s.replace("**", "").replace("`", "").strip()
-    return s
-
-
-def to_blocks(body):
-    blocks = []
-    for raw in body.splitlines():
-        line = raw.rstrip()
+def clean_md(body):
+    # 去 wikilink：[[目標|顯示]] → 顯示、[[目標]] → 目標
+    body = re.sub(r"\[\[([^\]|]*\|)?([^\]]*)\]\]", r"\2", body)
+    lines = []
+    skip_section = False
+    for line in body.splitlines():
         s = line.strip()
-        if not s:
+        if s.startswith("#"):
+            skip_section = bool(re.search(r"延伸", s))   # 跳過「延伸閱讀」類段落
+            if re.match(r"^#\s", line):                  # 移除第一層 H1（標題另外顯示）
+                continue
+        if skip_section:
             continue
-        if s.startswith("#"):                      # markdown 標題
-            if re.match(r"^#+\s*延伸", s):         # 延伸(內部連結)區塊就停止
-                break
-            text = clean(re.sub(r"^#+\s*", "", s))
-            if text and not text.startswith("🏢"):
-                blocks.append(["h", text])
-        elif s.startswith(">"):                    # blockquote 略過
+        if re.search(r"/(lint|organize|ingest|sync)\b", s):  # 個人工具備註略過
             continue
-        elif s.startswith(("- ", "* ")):
-            t = clean(s[2:])
-            if t:
-                blocks.append(["li", t])
-        elif re.match(r"^\*\*[^*]+\*\*$", s):       # 整行粗體 = 小標
-            blocks.append(["h", clean(s)])
-        else:
-            t = clean(s)
-            if t:
-                blocks.append(["p", t])
-    return blocks
+        line = re.sub(r"^(\s*)-\s*\[[ xX]\]\s*", r"\1- ", line)  # checkbox → bullet
+        lines.append(line)
+    return "\n".join(lines).strip()
 
 
-def is_substantial(blocks):
-    # 過濾掉還沒整理、只有模板的空筆記
-    text = " ".join(b[1] for b in blocks)
-    if "跑 /organize" in text or "跑 /ingest" in text:
-        return False
-    return len(blocks) >= 5 and len(text) >= 200
+def to_html(body):
+    return md.markdown(clean_md(body), extensions=MD_EXT)
 
 
-def main():
-    if not NOTES_DIR.is_dir():
-        raise SystemExit(f"找不到筆記資料夾：{NOTES_DIR}")
+def excerpt_from(html, n=90):
+    txt = re.sub(r"<[^>]+>", "", html)
+    txt = re.sub(r"\s+", " ", txt).strip()
+    return txt[:n]
 
-    articles = []
-    for note in sorted(NOTES_DIR.glob("*/_近況.md")):
-        folder = note.parent.name            # 例："3037 欣興"
-        parts = folder.split(" ", 1)
-        code = parts[0].strip()
-        name = parts[1].strip() if len(parts) > 1 else folder
 
+def import_columns():
+    src = BASE / "_產業MOC"
+    out = {}
+    for note in sorted(src.glob("*.md")):
+        if note.name.startswith("_"):
+            continue
         fm, body = parse_frontmatter(note.read_text(encoding="utf-8"))
-        blocks = to_blocks(body)
-        if not is_substantial(blocks):
-            continue
+        html = to_html(body)
+        slug = note.stem                       # 例："記憶體產業"
+        title = fm.get("title", slug).replace(" MOC", "").strip()
+        out[slug] = {
+            "slug": slug, "code": None, "name": None,
+            "title": title, "tag": "產業分析",
+            "date": fm.get("date", ""),
+            "excerpt": excerpt_from(html),
+            "image": None, "source": "自行整理之產業研究筆記",
+            "html": html,
+        }
+    (DATA / "columns.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"專欄（產業分析）：{len(out)} 篇 → data/columns.json")
 
-        excerpt = next((b[1] for b in blocks if b[0] == "p"), "")[:80]
-        articles.append({
-            "slug":    code,
-            "code":    code,
-            "name":    name,
-            "title":   f"{name}（{code}）近況觀察",
-            "tag":     "個股觀察",
-            "date":    fm.get("date", ""),
-            "excerpt": excerpt,
-            "image":   None,
-            "source":  "整理自公開券商報告",
-            "body":    blocks,
-        })
 
-    # 依日期新到舊排序
-    articles.sort(key=lambda a: a["date"], reverse=True)
-    if LIMIT > 0:
-        articles = articles[:LIMIT]
-
-    out = {a["slug"]: a for a in articles}
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"完成：匯入 {len(out)} 篇專欄 → {OUT}")
+def import_stock_notes():
+    src = BASE / "個股"
+    out = {}
+    for note in sorted(src.glob("*/_近況.md")):
+        folder = note.parent.name
+        code = folder.split(" ", 1)[0].strip()
+        fm, body = parse_frontmatter(note.read_text(encoding="utf-8"))
+        html = to_html(body)
+        if "跑 /organize" in html or "跑 /ingest" in html or len(excerpt_from(html, 300)) < 150:
+            continue                            # 跳過還沒整理的空筆記
+        out[code] = {
+            "code": code,
+            "name": folder.split(" ", 1)[1].strip() if " " in folder else folder,
+            "date": fm.get("date", ""),
+            "html": html,
+        }
+    (DATA / "stock_notes.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"個股近況：{len(out)} 檔 → data/stock_notes.json")
 
 
 if __name__ == "__main__":
-    main()
+    import_columns()
+    import_stock_notes()

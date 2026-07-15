@@ -31,19 +31,21 @@ include __DIR__ . '/partials/header.php';
                 <img class="hero-img" src="<?= htmlspecialchars($a['image']) ?>" alt="">
             <?php endif; ?>
 
-            <?php
-            $inList = false;
-            foreach ($a['body'] as $block):
-                [$type, $text] = $block;
-                if ($type === 'li' && !$inList) { echo '<ul>'; $inList = true; }
-                if ($type !== 'li' && $inList) { echo '</ul>'; $inList = false; }
-                if ($type === 'h'):   ?><h3><?= htmlspecialchars($text) ?></h3><?php
-                elseif ($type === 'li'): ?><li><?= htmlspecialchars($text) ?></li><?php
-                else: ?><p><?= htmlspecialchars($text) ?></p><?php
-                endif;
-            endforeach;
-            if ($inList) echo '</ul>';
-            ?>
+            <?php if (!empty($a['html'])): ?>
+                <div class="note-html"><?= $a['html'] ?></div>
+            <?php elseif (!empty($a['body'])):
+                $inList = false;
+                foreach ($a['body'] as $block):
+                    [$type, $text] = $block;
+                    if ($type === 'li' && !$inList) { echo '<ul>'; $inList = true; }
+                    if ($type !== 'li' && $inList) { echo '</ul>'; $inList = false; }
+                    if ($type === 'h'):   ?><h3><?= htmlspecialchars($text) ?></h3><?php
+                    elseif ($type === 'li'): ?><li><?= htmlspecialchars($text) ?></li><?php
+                    else: ?><p><?= htmlspecialchars($text) ?></p><?php
+                    endif;
+                endforeach;
+                if ($inList) echo '</ul>';
+            endif; ?>
 
             <p class="note" style="margin-top:26px;">※ 本文為教育與示範用途整理，不構成投資建議；投資有風險，決策請自行評估。</p>
 

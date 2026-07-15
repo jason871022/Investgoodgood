@@ -368,6 +368,23 @@ table.quote .sym { color: var(--dim); font-size: 12px; }
 .article ul { color: var(--text-soft); padding-left: 22px; margin: 0 0 16px; }
 .article li { margin-bottom: 8px; }
 
+/* Obsidian 筆記轉出的 HTML（含表格） */
+.note-html { color: var(--text-soft); }
+.note-html h1, .note-html h2 { color: var(--text); font-size: 22px; font-weight: 800; margin: 30px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.note-html h3, .note-html h4 { color: var(--accent); font-size: 18px; margin: 22px 0 8px; }
+.note-html p { margin: 0 0 14px; }
+.note-html ul, .note-html ol { padding-left: 22px; margin: 0 0 14px; }
+.note-html li { margin-bottom: 7px; }
+.note-html strong { color: var(--text); }
+.note-html a { color: var(--accent); }
+.note-html hr { border: 0; border-top: 1px solid var(--border); margin: 24px 0; }
+.note-html blockquote { margin: 0 0 16px; padding: 10px 16px; border-left: 3px solid var(--border-glow); background: rgba(56,189,248,0.06); border-radius: 0 8px 8px 0; color: var(--muted); }
+.note-html code { background: rgba(148,163,184,0.14); padding: 1px 6px; border-radius: 5px; font-size: 90%; }
+.note-html table { width: 100%; border-collapse: collapse; margin: 6px 0 20px; font-size: 14px; display: block; overflow-x: auto; }
+.note-html th, .note-html td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
+.note-html thead th { background: var(--thead-bg); color: var(--muted); white-space: nowrap; }
+.note-html tbody tr:hover, .note-html tr:hover { background: rgba(56,189,248,0.04); }
+
 /* ---------- 通用 prose（關於頁） ---------- */
 .prose p { color: var(--text-soft); margin: 0 0 16px; }
 .prose h2 { color: var(--accent); font-size: 20px; margin: 26px 0 10px; }
