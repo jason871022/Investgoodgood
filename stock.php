@@ -4,22 +4,43 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/lib/news.php';
 
 $symbol = trim($_GET['symbol'] ?? '');
-$stock = null;
+$s = null;
 if ($symbol !== '') {
-    $stmt = $conn->prepare(
-        "SELECT stock_symbol, stock_name, current_price, price_change, volume, pe_ratio, dividend_yield, high_52w
-         FROM stocks WHERE stock_symbol = ? LIMIT 1"
-    );
+    $stmt = $conn->prepare("SELECT * FROM stocks WHERE stock_symbol = ? LIMIT 1");
     $stmt->bind_param("s", $symbol);
     $stmt->execute();
-    $stock = $stmt->get_result()->fetch_assoc() ?: null;
+    $s = $stmt->get_result()->fetch_assoc() ?: null;
     $stmt->close();
 }
 
-$pageTitle = $stock ? "{$stock['stock_name']}（{$stock['stock_symbol']}）" : '找不到個股';
+$pageTitle = $s ? "{$s['stock_name']}（{$s['stock_symbol']}）" : '找不到個股';
+$news = $s ? fetch_news(6, $s['stock_name'] . ' 股票') : [];
 
-// 相關新聞（用股名當關鍵字）
-$news = $stock ? fetch_news(6, $stock['stock_name'] . ' 股票') : [];
+// 格式化工具
+function fmt_big($v) {           // 大額金額 → 兆 / 億
+    $v = (float)$v;
+    if ($v <= 0) return '—';
+    if ($v >= 1e12) return number_format($v / 1e12, 2) . ' 兆';
+    if ($v >= 1e8)  return number_format($v / 1e8, 0) . ' 億';
+    return number_format($v);
+}
+function fmt_pct($v) { return $v === null ? '—' : number_format((float)$v * 100, 2) . '%'; }
+function fmt_num($v, $d = 2) { return ($v === null || $v == 0) ? '—' : number_format((float)$v, $d); }
+function tw_ind($en) {           // yfinance 英文產業別 → 中文
+    $map = [
+        'Technology' => '科技', 'Communication Services' => '通訊服務',
+        'Consumer Cyclical' => '非必需消費', 'Consumer Defensive' => '必需消費',
+        'Financial Services' => '金融', 'Industrials' => '工業',
+        'Basic Materials' => '原物料', 'Healthcare' => '醫療保健',
+        'Energy' => '能源', 'Utilities' => '公用事業', 'Real Estate' => '房地產',
+        'Semiconductors' => '半導體', 'Electronic Components' => '電子零組件',
+        'Computer Hardware' => '電腦硬體', 'Telecom Services' => '電信服務',
+        'Banks - Regional' => '銀行', 'Insurance - Life' => '壽險',
+        'Marine Shipping' => '航運', 'Scientific & Technical Instruments' => '精密儀器',
+        'Information Technology Services' => '資訊服務', 'Leisure' => '休閒娛樂',
+    ];
+    return $en ? ($map[$en] ?? $en) : '';
+}
 
 include __DIR__ . '/partials/head.php';
 include __DIR__ . '/partials/header.php';
@@ -27,15 +48,15 @@ include __DIR__ . '/partials/header.php';
 
 <main>
     <div class="container">
-    <?php if (!$stock): ?>
+    <?php if (!$s): ?>
         <div class="empty">
             找不到代號「<?= htmlspecialchars($symbol) ?>」的個股。<br>
             <a class="btn btn-ghost" href="stocks.php" style="margin-top:16px;">← 回個股行情</a>
         </div>
     <?php else:
-        $up  = $stock['price_change'] >= 0;
+        $up  = $s['price_change'] >= 0;
         $dir = $up ? 'up' : 'down';
-        $pct = $stock['current_price'] != 0 ? round($stock['price_change'] / $stock['current_price'] * 100, 2) : 0;
+        $pct = $s['current_price'] != 0 ? round($s['price_change'] / $s['current_price'] * 100, 2) : 0;
     ?>
         <div style="margin:6px 0 18px;"><a href="stocks.php" style="color:var(--accent); font-size:14px;">← 個股行情</a></div>
 
@@ -43,36 +64,75 @@ include __DIR__ . '/partials/header.php';
         <div class="card" style="padding:28px 26px;">
             <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px;">
                 <div>
-                    <div class="sym" style="color:var(--dim); font-size:14px;"><?= htmlspecialchars($stock['stock_symbol']) ?> · 上市</div>
-                    <h1 style="margin:4px 0 0; font-size:34px; font-weight:900;"><?= htmlspecialchars($stock['stock_name']) ?></h1>
+                    <div class="sym" style="color:var(--dim); font-size:14px;"><?= htmlspecialchars($s['stock_symbol']) ?> · 上市</div>
+                    <h1 style="margin:4px 0 6px; font-size:34px; font-weight:900;"><?= htmlspecialchars($s['stock_name']) ?></h1>
+                    <?php if (!empty($s['industry']) || !empty($s['sector'])): ?>
+                        <span class="tag" style="display:inline-block; font-size:12px; font-weight:700; color:var(--accent); background:rgba(56,189,248,0.1); border:1px solid var(--border-glow); padding:2px 10px; border-radius:999px;">
+                            <?= htmlspecialchars(trim(tw_ind($s['sector'] ?? '') . ' · ' . tw_ind($s['industry'] ?? ''), ' ·')) ?>
+                        </span>
+                    <?php endif; ?>
                 </div>
                 <div style="text-align:right;">
-                    <div class="mono <?= $dir ?>" style="font-size:44px; font-weight:800; line-height:1;"><?= number_format($stock['current_price'], 2) ?></div>
+                    <div class="mono <?= $dir ?>" style="font-size:44px; font-weight:800; line-height:1;"><?= number_format($s['current_price'], 2) ?></div>
                     <div class="mono <?= $dir ?>" style="font-size:18px; font-weight:700; margin-top:6px;">
-                        <?= $up ? '▲ +' : '▼ ' ?><?= number_format($stock['price_change'], 2) ?>（<?= $pct ?>%）
+                        <?= $up ? '▲ +' : '▼ ' ?><?= number_format($s['price_change'], 2) ?>（<?= $pct ?>%）
                     </div>
+                    <div style="color:var(--dim); font-size:12px; margin-top:6px;">成交量 <?= number_format($s['volume']) ?></div>
                 </div>
             </div>
-            <div class="stats" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:14px 20px; margin-top:22px; padding-top:20px; border-top:1px solid var(--border);">
-                <div><div class="k" style="color:var(--dim); font-size:12px;">成交量</div><div class="v mono" style="font-weight:700;"><?= number_format($stock['volume']) ?></div></div>
-                <div><div class="k" style="color:var(--dim); font-size:12px;">本益比</div><div class="v mono" style="font-weight:700;"><?= number_format($stock['pe_ratio'], 2) ?></div></div>
-                <div><div class="k" style="color:var(--dim); font-size:12px;">殖利率</div><div class="v mono" style="font-weight:700;"><?= number_format($stock['dividend_yield'], 2) ?>%</div></div>
-                <div><div class="k" style="color:var(--dim); font-size:12px;">52週高</div><div class="v mono" style="font-weight:700;"><?= number_format($stock['high_52w'], 2) ?></div></div>
-            </div>
         </div>
 
-        <!-- 歷史走勢（待接 yfinance） -->
+        <?php
+        // 基本面指標
+        $basics = [
+            ['本益比 (PE)',      fmt_num($s['pe_ratio'])],
+            ['預估本益比',        fmt_num($s['forward_pe'])],
+            ['股價淨值比 (PB)',   fmt_num($s['pb_ratio'])],
+            ['殖利率',           $s['dividend_yield'] !== null && $s['dividend_yield'] != 0 ? number_format($s['dividend_yield'], 2) . '%' : '—'],
+            ['EPS',             fmt_num($s['eps'])],
+            ['市值',             fmt_big($s['market_cap'])],
+            ['52週高',           fmt_num($s['high_52w'])],
+            ['52週低',           fmt_num($s['low_52w'])],
+        ];
+        // 財務與獲利
+        $fin = [
+            ['營收 (TTM)',       fmt_big($s['revenue'])],
+            ['營收成長',          fmt_pct($s['revenue_growth'])],
+            ['淨利率',           fmt_pct($s['profit_margin'])],
+            ['股東權益報酬 ROE',  fmt_pct($s['roe'])],
+        ];
+        ?>
+
+        <!-- 基本面 -->
         <div class="section-head">
-            <h2 class="section-title"><span class="bar"></span>歷史走勢</h2>
-            <span class="note">待接 yfinance 歷史股價</span>
+            <h2 class="section-title"><span class="bar"></span>基本面</h2>
+            <span class="note">來源：yfinance<?= !empty($s['fund_updated']) ? ' · ' . date('Y-m-d', strtotime($s['fund_updated'])) : '' ?></span>
         </div>
-        <div class="card" style="padding:40px; text-align:center; color:var(--muted);">
-            📈 這裡之後會放歷史股價走勢圖（yfinance 提供日 K / 月線、財務數據）。
+        <div class="index-grid">
+            <?php foreach ($basics as $b): ?>
+                <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name"><?= $b[0] ?></div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;"><?= $b[1] ?></div>
+                </div>
+            <?php endforeach; ?>
         </div>
 
-        <!-- 相關新聞（真實） -->
+        <!-- 財務與獲利 -->
         <div class="section-head">
-            <h2 class="section-title"><span class="bar"></span><?= htmlspecialchars($stock['stock_name']) ?> 相關新聞</h2>
+            <h2 class="section-title"><span class="bar"></span>財務與獲利</h2>
+        </div>
+        <div class="index-grid">
+            <?php foreach ($fin as $f): ?>
+                <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name"><?= $f[0] ?></div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;"><?= $f[1] ?></div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <!-- 相關新聞 -->
+        <div class="section-head">
+            <h2 class="section-title"><span class="bar"></span><?= htmlspecialchars($s['stock_name']) ?> 相關新聞</h2>
             <span class="note">來源：Google 新聞</span>
         </div>
         <div class="card news-list">
@@ -86,13 +146,13 @@ include __DIR__ . '/partials/header.php';
             <?php endforeach; endif; ?>
         </div>
 
-        <!-- 相關筆記（待接 Obsidian） -->
+        <!-- 研究筆記（待接 Obsidian） -->
         <div class="section-head">
             <h2 class="section-title"><span class="bar"></span>我的研究筆記</h2>
             <span class="note">待接 Obsidian 筆記庫</span>
         </div>
         <div class="card" style="padding:40px; text-align:center; color:var(--muted);">
-            📝 這裡之後會顯示你 Obsidian 裡與 <?= htmlspecialchars($stock['stock_name']) ?> 相關的筆記。
+            📝 這裡之後會顯示你 Obsidian 裡與 <?= htmlspecialchars($s['stock_name']) ?> 相關的筆記。
         </div>
 
     <?php endif; ?>

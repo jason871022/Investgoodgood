@@ -37,6 +37,18 @@ SYMBOLS = ["2330", "2317", "2454", "2382", "2308", "3008", "2412", "2891",
 SIMULATION = os.getenv("SHIOAJI_SIMULATION", "0") == "1"
 
 
+def read_watchlist():
+    """讀 data/watchlist.txt 的觀察清單（一行一檔，# 為註解）。"""
+    path = Path(__file__).resolve().parent.parent / "data" / "watchlist.txt"
+    syms = []
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            code = line.split("#", 1)[0].strip()
+            if code:
+                syms.append(code)
+    return syms
+
+
 def get_db():
     import mysql.connector
     return mysql.connector.connect(
@@ -101,10 +113,8 @@ def main():
 
     db = get_db()
     cur = db.cursor()
-    # 自動抓資料庫裡現有的所有股票來更新；若資料表是空的才用預設清單
-    cur.execute("SELECT stock_symbol FROM stocks")
-    symbols = [r[0] for r in cur.fetchall()] or SYMBOLS
-    print(f"要更新 {len(symbols)} 檔")
+    symbols = read_watchlist() or SYMBOLS
+    print(f"觀察清單共 {len(symbols)} 檔")
     updated = 0
     for sym in symbols:
         try:
@@ -116,6 +126,13 @@ def main():
         except Exception as e:
             print(f"  ✗ {sym} 失敗：{repr(e)[:160]}")
 
+    # 同步：把不在觀察清單裡的股票從資料庫移除（清單檔為唯一依據）
+    removed = 0
+    if symbols:
+        placeholders = ",".join(["%s"] * len(symbols))
+        cur.execute(f"DELETE FROM stocks WHERE stock_symbol NOT IN ({placeholders})", symbols)
+        removed = cur.rowcount
+
     db.commit()
     cur.close()
     db.close()
@@ -123,7 +140,7 @@ def main():
         api.logout()
     except Exception:
         pass
-    print(f"完成，共更新 {updated} 檔。")
+    print(f"完成，更新 {updated} 檔" + (f"、移除 {removed} 檔不在清單的" if removed else "") + "。")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+shioaji
+yfinance
+python-dotenv
+mysql-connector-python
