@@ -101,8 +101,12 @@ def main():
 
     db = get_db()
     cur = db.cursor()
+    # 自動抓資料庫裡現有的所有股票來更新；若資料表是空的才用預設清單
+    cur.execute("SELECT stock_symbol FROM stocks")
+    symbols = [r[0] for r in cur.fetchall()] or SYMBOLS
+    print(f"要更新 {len(symbols)} 檔")
     updated = 0
-    for sym in SYMBOLS:
+    for sym in symbols:
         try:
             contract = api.Contracts.Stocks[sym]
             snap = api.snapshots([contract])[0]
