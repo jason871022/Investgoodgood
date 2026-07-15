@@ -2,6 +2,7 @@
 // 個股詳情頁（公開）。用 ?symbol=2330 指定。
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/lib/news.php';
+require_once __DIR__ . '/lib/format.php';
 
 $symbol = trim($_GET['symbol'] ?? '');
 $s = null;
@@ -24,32 +25,6 @@ if ($s && is_file($notesFile)) {
     if (is_array($notes)) {
         $note = $notes[$s['stock_symbol']] ?? null;
     }
-}
-
-// 格式化工具
-function fmt_big($v) {           // 大額金額 → 兆 / 億
-    $v = (float)$v;
-    if ($v <= 0) return '—';
-    if ($v >= 1e12) return number_format($v / 1e12, 2) . ' 兆';
-    if ($v >= 1e8)  return number_format($v / 1e8, 0) . ' 億';
-    return number_format($v);
-}
-function fmt_pct($v) { return $v === null ? '—' : number_format((float)$v * 100, 2) . '%'; }
-function fmt_num($v, $d = 2) { return ($v === null || $v == 0) ? '—' : number_format((float)$v, $d); }
-function tw_ind($en) {           // yfinance 英文產業別 → 中文
-    $map = [
-        'Technology' => '科技', 'Communication Services' => '通訊服務',
-        'Consumer Cyclical' => '非必需消費', 'Consumer Defensive' => '必需消費',
-        'Financial Services' => '金融', 'Industrials' => '工業',
-        'Basic Materials' => '原物料', 'Healthcare' => '醫療保健',
-        'Energy' => '能源', 'Utilities' => '公用事業', 'Real Estate' => '房地產',
-        'Semiconductors' => '半導體', 'Electronic Components' => '電子零組件',
-        'Computer Hardware' => '電腦硬體', 'Telecom Services' => '電信服務',
-        'Banks - Regional' => '銀行', 'Insurance - Life' => '壽險',
-        'Marine Shipping' => '航運', 'Scientific & Technical Instruments' => '精密儀器',
-        'Information Technology Services' => '資訊服務', 'Leisure' => '休閒娛樂',
-    ];
-    return $en ? ($map[$en] ?? $en) : '';
 }
 
 include __DIR__ . '/partials/head.php';
@@ -90,7 +65,47 @@ include __DIR__ . '/partials/header.php';
                     <div style="color:var(--dim); font-size:12px; margin-top:6px;">成交量 <?= number_format($s['volume']) ?></div>
                 </div>
             </div>
+
+            <?php if ($s['low_52w'] && $s['high_52w'] && $s['high_52w'] > $s['low_52w']):
+                $pos = max(0, min(100, ($s['current_price'] - $s['low_52w']) / ($s['high_52w'] - $s['low_52w']) * 100)); ?>
+            <div style="margin-top:22px; padding-top:20px; border-top:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:10px;">
+                    <span style="color:var(--muted);">52週低 <span class="mono"><?= number_format($s['low_52w'], 2) ?></span></span>
+                    <span style="color:var(--dim);">現價位於區間 <?= round($pos) ?>%</span>
+                    <span style="color:var(--muted);">52週高 <span class="mono"><?= number_format($s['high_52w'], 2) ?></span></span>
+                </div>
+                <div class="range-track"><div class="range-fill" style="width:<?= $pos ?>%;"></div><div class="range-marker" style="left:<?= $pos ?>%;"></div></div>
+            </div>
+            <?php endif; ?>
         </div>
+
+        <?php
+        // 基本面體質一覽（視覺條）
+        function fund_bar($label, $val, $max, $good, $mid, $suffix = '%') {
+            if ($val === null) return;
+            $fill  = max(4, min(100, $val / $max * 100));
+            $level = $val >= $good ? '高' : ($val >= $mid ? '中等' : '偏低');
+            echo '<div style="margin-bottom:15px;">';
+            echo '<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">';
+            echo '<span style="color:var(--muted);">' . $label . '　<span style="color:var(--dim);">' . $level . '</span></span>';
+            echo '<span class="mono" style="font-weight:700;">' . number_format($val, $val < 10 ? 2 : 1) . $suffix . '</span></div>';
+            echo '<div class="mini-track"><div class="mini-fill" style="width:' . $fill . '%;"></div></div></div>';
+        }
+        $roeP = $s['roe'] !== null ? (float)$s['roe'] * 100 : null;
+        $marP = $s['profit_margin'] !== null ? (float)$s['profit_margin'] * 100 : null;
+        $yld  = ($s['dividend_yield'] !== null && $s['dividend_yield'] != 0) ? (float)$s['dividend_yield'] : null;
+        ?>
+        <?php if ($roeP !== null || $marP !== null || $yld !== null): ?>
+        <div class="section-head"><h2 class="section-title"><span class="bar"></span>基本面體質一覽</h2>
+            <span class="note">水位為相對刻度，非投資建議</span></div>
+        <div class="card" style="padding:24px 26px;">
+            <?php
+            fund_bar('股東權益報酬 ROE', $roeP, 30, 20, 12);
+            fund_bar('淨利率', $marP, 40, 20, 10);
+            fund_bar('殖利率', $yld, 6, 4, 2.5);
+            ?>
+        </div>
+        <?php endif; ?>
 
         <?php
         // 基本面指標

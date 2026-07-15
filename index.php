@@ -23,6 +23,12 @@ $n = max(count($all), 1);
 $avgPct = $sumPct / $n;
 $hot = array_slice($all, 0, 6);
 
+// 基本面排行榜
+function lead($conn, $sql) { $out = []; $r = $conn->query($sql); if ($r) while ($x = $r->fetch_assoc()) $out[] = $x; return $out; }
+$lb_yield = lead($conn, "SELECT stock_symbol c, stock_name n, dividend_yield v FROM stocks WHERE dividend_yield > 0 ORDER BY dividend_yield DESC LIMIT 5");
+$lb_roe   = lead($conn, "SELECT stock_symbol c, stock_name n, roe*100 v FROM stocks WHERE roe IS NOT NULL ORDER BY roe DESC LIMIT 5");
+$lb_pe    = lead($conn, "SELECT stock_symbol c, stock_name n, pe_ratio v FROM stocks WHERE pe_ratio > 0 ORDER BY pe_ratio ASC LIMIT 5");
+
 // 最新專欄（取前 3 篇）
 $latest = array_slice($articles, 0, 3, true);
 
@@ -111,6 +117,33 @@ include __DIR__ . '/partials/header.php';
                     </div>
                 </a>
             <?php endforeach; endif; ?>
+        </div>
+
+        <!-- 基本面亮點 -->
+        <div class="section-head">
+            <h2 class="section-title"><span class="bar"></span>基本面亮點</h2>
+            <a href="stocks.php">完整篩選 →</a>
+        </div>
+        <div class="index-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
+            <?php
+            function lb_card($title, $rows, $suffix) { ?>
+                <div class="card" style="padding:20px 22px;">
+                    <div style="font-weight:800; margin-bottom:12px;"><?= $title ?></div>
+                    <ol class="lb">
+                        <?php foreach ($rows as $i => $x): ?>
+                            <li><a href="stock.php?symbol=<?= urlencode($x['c']) ?>">
+                                <span class="rank"><?= $i + 1 ?></span>
+                                <span class="lb-nm"><?= htmlspecialchars($x['n']) ?> <span class="sym"><?= htmlspecialchars($x['c']) ?></span></span>
+                                <span class="lb-val mono"><?= number_format((float)$x['v'], 2) . $suffix ?></span>
+                            </a></li>
+                        <?php endforeach; ?>
+                    </ol>
+                </div>
+            <?php }
+            lb_card('💰 高殖利率', $lb_yield, '%');
+            lb_card('📈 高 ROE', $lb_roe, '%');
+            lb_card('🏷️ 低本益比', $lb_pe, '');
+            ?>
         </div>
 
         <!-- 最新專欄 -->
