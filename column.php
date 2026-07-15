@@ -1,6 +1,7 @@
 <?php
-// 單篇專欄文章。用 ?slug= 指定文章，資料來自 data/articles.php。
-$articles = require __DIR__ . '/data/articles.php';
+// 單篇專欄文章。用 ?slug= 指定文章。
+require_once __DIR__ . '/data/load_articles.php';
+$articles = load_articles();
 $slug = $_GET['slug'] ?? '';
 $a = $articles[$slug] ?? null;
 
@@ -30,14 +31,19 @@ include __DIR__ . '/partials/header.php';
                 <img class="hero-img" src="<?= htmlspecialchars($a['image']) ?>" alt="">
             <?php endif; ?>
 
-            <?php foreach ($a['body'] as $block):
-                [$type, $text] = $block; ?>
-                <?php if ($type === 'h'): ?>
-                    <h3><?= htmlspecialchars($text) ?></h3>
-                <?php else: ?>
-                    <p><?= htmlspecialchars($text) ?></p>
-                <?php endif; ?>
-            <?php endforeach; ?>
+            <?php
+            $inList = false;
+            foreach ($a['body'] as $block):
+                [$type, $text] = $block;
+                if ($type === 'li' && !$inList) { echo '<ul>'; $inList = true; }
+                if ($type !== 'li' && $inList) { echo '</ul>'; $inList = false; }
+                if ($type === 'h'):   ?><h3><?= htmlspecialchars($text) ?></h3><?php
+                elseif ($type === 'li'): ?><li><?= htmlspecialchars($text) ?></li><?php
+                else: ?><p><?= htmlspecialchars($text) ?></p><?php
+                endif;
+            endforeach;
+            if ($inList) echo '</ul>';
+            ?>
 
             <p class="note" style="margin-top:26px;">※ 本文為教育與示範用途整理，不構成投資建議；投資有風險，決策請自行評估。</p>
 

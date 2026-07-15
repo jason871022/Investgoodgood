@@ -9,3 +9,6 @@
 /.env
 cache/
 venv/
+
+# Obsidian 匯入的筆記內容（私人研究，預設不進公開版控）
+/data/columns.json

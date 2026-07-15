@@ -2,7 +2,8 @@
 // 首頁（公開）。
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/lib/news.php';
-$articles = require __DIR__ . '/data/articles.php';
+require_once __DIR__ . '/data/load_articles.php';
+$articles = load_articles();
 
 // 取全部個股，用來算盤面概況與熱門股
 $all = [];
@@ -120,7 +121,14 @@ include __DIR__ . '/partials/header.php';
         <div class="column-grid">
             <?php foreach ($latest as $slug => $a): ?>
                 <a class="card column-card" href="column.php?slug=<?= urlencode($slug) ?>">
-                    <img class="thumb" src="<?= htmlspecialchars($a['image']) ?>" alt="">
+                    <?php if (!empty($a['image'])): ?>
+                        <img class="thumb" src="<?= htmlspecialchars($a['image']) ?>" alt="">
+                    <?php else: ?>
+                        <div class="thumb-ph">
+                            <?php if (!empty($a['code'])): ?><span class="code"><?= htmlspecialchars($a['code']) ?></span><?php endif; ?>
+                            <span class="nm"><?= htmlspecialchars($a['name'] ?? $a['title']) ?></span>
+                        </div>
+                    <?php endif; ?>
                     <div class="body">
                         <span class="tag"><?= htmlspecialchars($a['tag']) ?></span>
                         <h3><?= htmlspecialchars($a['title']) ?></h3>

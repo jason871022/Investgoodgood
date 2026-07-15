@@ -1,6 +1,7 @@
 <?php
-// 投資專欄列表（公開）。文章資料來自 data/articles.php。
-$articles = require __DIR__ . '/data/articles.php';
+// 投資專欄列表（公開）。文章資料來自 Obsidian 匯入（data/columns.json）或內建示範。
+require_once __DIR__ . '/data/load_articles.php';
+$articles = load_articles();
 
 $pageTitle = '投資專欄';
 include __DIR__ . '/partials/head.php';
@@ -15,7 +16,14 @@ include __DIR__ . '/partials/header.php';
         <div class="column-grid">
             <?php foreach ($articles as $slug => $a): ?>
                 <a class="card column-card" href="column.php?slug=<?= urlencode($slug) ?>">
-                    <img class="thumb" src="<?= htmlspecialchars($a['image']) ?>" alt="">
+                    <?php if (!empty($a['image'])): ?>
+                        <img class="thumb" src="<?= htmlspecialchars($a['image']) ?>" alt="">
+                    <?php else: ?>
+                        <div class="thumb-ph">
+                            <?php if (!empty($a['code'])): ?><span class="code"><?= htmlspecialchars($a['code']) ?></span><?php endif; ?>
+                            <span class="nm"><?= htmlspecialchars($a['name'] ?? $a['title']) ?></span>
+                        </div>
+                    <?php endif; ?>
                     <div class="body">
                         <span class="tag"><?= htmlspecialchars($a['tag']) ?></span>
                         <h3><?= htmlspecialchars($a['title']) ?></h3>

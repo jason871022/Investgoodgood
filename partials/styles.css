@@ -331,6 +331,16 @@ table.quote .sym { color: var(--dim); font-size: 12px; }
 }
 .column-card { overflow: hidden; display: flex; flex-direction: column; }
 .column-card .thumb { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; display: block; }
+.column-card .thumb-ph {
+    aspect-ratio: 16 / 9; width: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px;
+    background:
+        radial-gradient(500px 200px at 80% 10%, rgba(56,189,248,0.18), transparent 60%),
+        linear-gradient(135deg, #0f2033, #16233f);
+    border-bottom: 1px solid var(--border);
+}
+.column-card .thumb-ph .code { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 700; color: var(--accent); letter-spacing: .06em; }
+.column-card .thumb-ph .nm { font-size: 30px; font-weight: 900; color: #e6edf7; }
 .column-card .body { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .column-card .tag {
     align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--accent);
@@ -355,6 +365,8 @@ table.quote .sym { color: var(--dim); font-size: 12px; }
 .article img.hero-img { width: 100%; border-radius: var(--radius); margin: 6px 0 26px; border: 1px solid var(--border); }
 .article h3 { margin: 30px 0 10px; font-size: 20px; color: var(--accent); }
 .article p { color: var(--text-soft); margin: 0 0 16px; }
+.article ul { color: var(--text-soft); padding-left: 22px; margin: 0 0 16px; }
+.article li { margin-bottom: 8px; }
 
 /* ---------- 通用 prose（關於頁） ---------- */
 .prose p { color: var(--text-soft); margin: 0 0 16px; }
