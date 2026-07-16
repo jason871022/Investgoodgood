@@ -14,6 +14,15 @@ function load_articles(): array {
         if (is_array($d)) $items = $d;
     }
 
+    // 用你近況筆記寫成的深度專欄（私人、不進 repo；優先於通用版）
+    $extra = __DIR__ . '/columns_extra.php';
+    if (is_file($extra)) {
+        $e = require $extra;
+        if (is_array($e)) {
+            foreach ($e as $k => $v) { if (!isset($items[$k])) $items[$k] = $v; }
+        }
+    }
+
     $editorial = require __DIR__ . '/articles.php';
     if (is_array($editorial)) {
         foreach ($editorial as $k => $v) {
