@@ -17,9 +17,10 @@ if ($q !== '') {
     while ($r = $res->fetch_assoc()) { $stocks[] = $r; }
     $stmt->close();
 } else {
-    $res = $conn->query("SELECT $cols FROM stocks ORDER BY market_cap DESC");
+    $res = $conn->query("SELECT $cols FROM stocks ORDER BY market_cap DESC LIMIT 300");
     if ($res) { while ($r = $res->fetch_assoc()) { $stocks[] = $r; } }
 }
+$totalAll = (int)($conn->query("SELECT COUNT(*) c FROM stocks")->fetch_assoc()['c'] ?? 0);
 
 // 產業（sector）選單、資料更新時間
 $sectors = [];
@@ -39,7 +40,12 @@ include __DIR__ . '/partials/header.php';
             即時報價來自永豐 API、基本面來自 yfinance。點欄位標題可排序，或用下方條件篩選。
         </p>
         <p style="color:var(--dim); font-size:13px; margin:0 0 20px;">
-            共 <span id="total"><?= count($stocks) ?></span> 檔<?= $updated ? '　·　基本面更新 ' . date('Y-m-d', strtotime($updated)) : '' ?>
+            <?php if ($q !== ''): ?>
+                「<?= htmlspecialchars($q) ?>」找到 <span id="total"><?= count($stocks) ?></span> 檔
+            <?php else: ?>
+                收錄全台股 <?= number_format($totalAll) ?> 檔，此處顯示市值前 <span id="total"><?= count($stocks) ?></span> 檔 · 搜尋可查任一檔
+            <?php endif; ?>
+            <?= $updated ? ' · 基本面更新 ' . date('Y-m-d', strtotime($updated)) : '' ?>
         </p>
 
         <!-- 篩選列 -->

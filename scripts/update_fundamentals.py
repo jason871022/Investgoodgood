@@ -70,12 +70,13 @@ def fetch_info(yf, sym):
 
 def main():
     import yfinance as yf
-    symbols = read_watchlist()
-    if not symbols:
-        sys.exit("觀察清單是空的（data/watchlist.txt）")
-
     db = get_db()
     cur = db.cursor()
+    cur.execute("SELECT stock_symbol FROM stocks")
+    symbols = [r[0] for r in cur.fetchall()]
+    if not symbols:
+        sys.exit("stocks 表是空的，請先跑 load_universe.py")
+    print(f"要更新 {len(symbols)} 檔基本面")
     ok = 0
     for sym in symbols:
         info = fetch_info(yf, sym)
@@ -99,18 +100,23 @@ def main():
             "sector":         info.get("sector"),
             "industry":       info.get("industry"),
         }
-        cur.execute(
-            """UPDATE stocks SET
-                 pe_ratio=%(pe_ratio)s, forward_pe=%(forward_pe)s, pb_ratio=%(pb_ratio)s,
-                 dividend_yield=%(dividend_yield)s, high_52w=%(high_52w)s, low_52w=%(low_52w)s,
-                 market_cap=%(market_cap)s, eps=%(eps)s, revenue=%(revenue)s,
-                 revenue_growth=%(revenue_growth)s, profit_margin=%(profit_margin)s, roe=%(roe)s,
-                 sector=%(sector)s, industry=%(industry)s, fund_updated=NOW()
-               WHERE stock_symbol=%(sym)s""",
-            row,
-        )
-        ok += 1
-        print(f"  ✓ {sym} 基本面更新（PE={row['pe_ratio']}, 產業={row['industry']}）")
+        try:
+            cur.execute(
+                """UPDATE stocks SET
+                     pe_ratio=%(pe_ratio)s, forward_pe=%(forward_pe)s, pb_ratio=%(pb_ratio)s,
+                     dividend_yield=%(dividend_yield)s, high_52w=%(high_52w)s, low_52w=%(low_52w)s,
+                     market_cap=%(market_cap)s, eps=%(eps)s, revenue=%(revenue)s,
+                     revenue_growth=%(revenue_growth)s, profit_margin=%(profit_margin)s, roe=%(roe)s,
+                     sector=%(sector)s, industry=%(industry)s, fund_updated=NOW()
+                   WHERE stock_symbol=%(sym)s""",
+                row,
+            )
+            ok += 1
+            if ok % 200 == 0:
+                db.commit()
+                print(f"  ...已更新 {ok} 檔")
+        except Exception as e:
+            print(f"  ✗ {sym} 寫入失敗：{repr(e)[:80]}")
 
     db.commit()
     cur.close()

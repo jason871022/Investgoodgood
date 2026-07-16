@@ -2,8 +2,15 @@
 // 首頁（公開）。
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/lib/news.php';
+require_once __DIR__ . '/lib/format.php';
 require_once __DIR__ . '/data/load_articles.php';
 $articles = load_articles();
+
+// 大盤指數（由 update_market.py 產生）
+$market = [];
+$mf = __DIR__ . '/data/market.json';
+if (is_file($mf)) { $market = json_decode((string)file_get_contents($mf), true) ?: []; }
+$taiex = $market['taiex'] ?? null;
 
 // 取全部個股，用來算盤面概況與熱門股
 $all = [];
@@ -63,31 +70,33 @@ include __DIR__ . '/partials/header.php';
 <main>
     <div class="container">
 
-        <!-- 盤面概況（由資料庫實算） -->
-        <h2 class="section-title"><span class="bar"></span>盤面概況</h2>
+        <!-- 大盤概況（真實加權指數 + 市場廣度） -->
+        <h2 class="section-title"><span class="bar"></span>大盤概況<?php if (!empty($market['updated'])): ?><span class="note" style="margin-left:12px; font-weight:400;"><?= htmlspecialchars($market['updated']) ?></span><?php endif; ?></h2>
         <div class="index-grid">
+            <?php if ($taiex): $td = $taiex['change'] >= 0 ? 'up' : 'down'; ?>
+            <div class="card index-card">
+                <div class="name">加權指數</div>
+                <div class="value mono <?= $td ?>"><?= number_format($taiex['level'], 2) ?></div>
+                <div class="chg mono <?= $td ?>"><?= $taiex['change'] >= 0 ? '▲ +' : '▼ ' ?><?= number_format($taiex['change'], 2) ?> (<?= number_format($taiex['pct'], 2) ?>%)</div>
+            </div>
+            <?php endif; ?>
             <div class="card index-card">
                 <div class="name">上漲家數</div>
                 <div class="value mono up"><?= $up ?></div>
-                <div class="chg">共 <?= count($all) ?> 檔</div>
+                <div class="chg">下跌 <?= $down ?> · 平盤 <?= $flat ?></div>
             </div>
             <div class="card index-card">
                 <div class="name">下跌家數</div>
                 <div class="value mono down"><?= $down ?></div>
-                <div class="chg">平盤 <?= $flat ?> 檔</div>
+                <div class="chg">全市場 <?= number_format(count($all)) ?> 檔</div>
             </div>
+            <?php if ($taiex && !empty($taiex['amount'])): ?>
             <div class="card index-card">
-                <div class="name">平均漲跌幅</div>
-                <div class="value mono <?= $avgPct >= 0 ? 'up' : 'down' ?>">
-                    <?= $avgPct >= 0 ? '+' : '' ?><?= number_format($avgPct, 2) ?>%
-                </div>
-                <div class="chg"><?= $avgPct >= 0 ? '偏多' : '偏空' ?></div>
+                <div class="name">大盤成交值</div>
+                <div class="value mono"><?= fmt_big($taiex['amount']) ?></div>
+                <div class="chg">加權指數成交金額</div>
             </div>
-            <div class="card index-card">
-                <div class="name">總成交量</div>
-                <div class="value mono"><?= number_format($totalVol) ?></div>
-                <div class="chg">收錄個股加總</div>
-            </div>
+            <?php endif; ?>
         </div>
 
         <!-- 熱門股 -->
