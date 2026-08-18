@@ -17,7 +17,9 @@ if ($q !== '') {
     while ($r = $res->fetch_assoc()) { $stocks[] = $r; }
     $stmt->close();
 } else {
-    $res = $conn->query("SELECT $cols FROM stocks ORDER BY market_cap DESC LIMIT 300");
+    // 公開版靜態匯出時輸出全部（搜尋改由前端過濾）；本機動態版維持前 300
+    $limit = getenv('IGG_PUBLIC_BUILD') ? '' : ' LIMIT 300';
+    $res = $conn->query("SELECT $cols FROM stocks ORDER BY market_cap DESC$limit");
     if ($res) { while ($r = $res->fetch_assoc()) { $stocks[] = $r; } }
 }
 $totalAll = (int)($conn->query("SELECT COUNT(*) c FROM stocks")->fetch_assoc()['c'] ?? 0);

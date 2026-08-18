@@ -3,6 +3,8 @@
 一個以 PHP + MySQL 打造的**全台股基本面觀察網站**（深色科技盤面風、可切白天模式）。
 無需註冊、打開即看：收錄**全台股約 1,980 檔**（上市＋上櫃），任一檔都查得到即時報價與基本面。
 
+**🌐 線上版（每日收盤後更新的靜態快照）：<https://jason871022.github.io/Investgoodgood/>**
+
 > 企管所 R46131111 李昶昇 個人專案。
 
 ## 功能亮點
@@ -50,6 +52,9 @@ investgoodgood/
 │   ├── update_fundamentals.py  # yfinance → 基本面（含限流間隔＋失敗重試）
 │   ├── update_market.py        # 永豐 → 大盤指數
 │   ├── sync_all.sh             # 一鍵全部同步（單步失敗不中斷）
+│   ├── export_static.py        # 公開版靜態快照匯出（GitHub Pages 用）
+│   ├── deploy_pages.sh         # 快照 force push 到 gh-pages 分支
+│   ├── publish_site.sh         # 一條龍：匯出＋發佈
 │   └── schema_fundamentals.sql # 基本面欄位 DDL
 ├── assets/img/                 # 圖片素材
 ├── .env.example                # 環境變數範本（複製為 .env 填入金鑰）

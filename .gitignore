@@ -16,3 +16,4 @@ venv/
 /data/watchlist.txt
 /data/market.json
 /data/columns_extra.php
+build_public/

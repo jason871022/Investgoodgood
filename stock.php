@@ -15,7 +15,9 @@ if ($symbol !== '') {
 }
 
 $pageTitle = $s ? "{$s['stock_name']}（{$s['stock_symbol']}）" : '找不到個股';
-$news = $s ? fetch_news(6, $s['stock_name'] . ' 股票') : [];
+// 公開版靜態匯出：不逐檔抓 RSS（近兩千次請求會被擋），新聞區改為外連
+$publicBuild = (bool)getenv('IGG_PUBLIC_BUILD');
+$news = ($s && !$publicBuild) ? fetch_news(6, $s['stock_name'] . ' 股票') : [];
 
 // 該檔的研究筆記（由 Obsidian _近況 匯入）
 $note = null;
@@ -161,7 +163,13 @@ include __DIR__ . '/partials/header.php';
             <span class="note">來源：Google 新聞</span>
         </div>
         <div class="card news-list">
-            <?php if (empty($news)): ?>
+            <?php if ($publicBuild): ?>
+                <a class="news-item" style="display:block;" target="_blank" rel="noopener"
+                   href="https://news.google.com/search?q=<?= urlencode($s['stock_name'] . ' 股票') ?>&hl=zh-TW&gl=TW&ceid=TW:zh-Hant">
+                    <h4>在 Google 新聞搜尋「<?= htmlspecialchars($s['stock_name']) ?>」的最新報導 →</h4>
+                    <div class="src">Google 新聞 · 即時</div>
+                </a>
+            <?php elseif (empty($news)): ?>
                 <div class="empty" style="padding:30px;">目前沒有相關新聞。</div>
             <?php else: foreach ($news as $it): ?>
                 <a class="news-item" href="<?= htmlspecialchars($it['link']) ?>" target="_blank" rel="noopener" style="display:block;">
@@ -171,7 +179,8 @@ include __DIR__ . '/partials/header.php';
             <?php endforeach; endif; ?>
         </div>
 
-        <!-- 研究筆記（由 Obsidian 近況匯入） -->
+        <!-- 研究筆記（由 Obsidian 近況匯入；私人內容，公開版不輸出） -->
+        <?php if (!$publicBuild): ?>
         <div class="section-head">
             <h2 class="section-title"><span class="bar"></span>我的研究筆記</h2>
             <?php if ($note): ?><span class="note">整理自公開券商報告<?= !empty($note['date']) ? ' · ' . htmlspecialchars($note['date']) : '' ?></span><?php endif; ?>
@@ -186,6 +195,7 @@ include __DIR__ . '/partials/header.php';
                 📝 目前還沒有 <?= htmlspecialchars($s['stock_name']) ?> 的研究筆記。
             </div>
         <?php endif; ?>
+        <?php endif; /* !$publicBuild */ ?>
 
     <?php endif; ?>
     </div>
