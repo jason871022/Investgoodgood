@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <script>
+    // 盡早套用主題，避免載入時閃一下（FOUC）。優先讀使用者選擇，其次跟隨系統。
+    (function () {
+        try {
+            var q = new URLSearchParams(location.search).get('theme');   // 可用 ?theme=light 覆蓋
+            var t = (q === 'light' || q === 'dark') ? q : localStorage.getItem('theme');
+            if (t !== 'light' && t !== 'dark') {
+                t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+    })();
+    function toggleTheme() {
+        var cur  = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        var next = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+    }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="投資股股 InvestGoodGood — 台股行情、個股資訊與投資專欄">
+    <title>先進封裝（CoWoS）：AI 晶片的真正瓶頸在這裡 — 投資股股</title>
+    <link rel="stylesheet" href="partials/styles.css">
+</head>
+<body>
+<header class="site-header">
+    <nav class="nav">
+        <a class="brand" href="index.html">
+            <span class="logo-dot"></span>
+            <span>投資<span class="grad-text">股股</span></span>
+        </a>
+        <div class="nav-end">
+            <div class="nav-links" id="navlinks">
+                                    <a href="index.html">首頁</a>
+                                    <a href="stocks.html">個股行情</a>
+                                    <a href="columns.html">投資專欄</a>
+                                    <a href="aboutus.html">關於</a>
+                            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="切換日夜模式" title="切換日夜模式">
+                <span class="sun">☀</span><span class="moon">☾</span>
+            </button>
+            <button class="nav-toggle" aria-label="選單" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+        </div>
+    </nav>
+</header>
+
+<main>
+    <div class="container">
+            <article class="article">
+            <div style="margin-bottom:18px;"><a href="columns.html" style="color:var(--accent); font-size:14px;">← 返回專欄列表</a></div>
+            <span class="tag" style="display:inline-block; font-size:12px; font-weight:700; color:var(--accent); background:rgba(56,189,248,0.1); border:1px solid var(--border-glow); padding:2px 10px; border-radius:999px;">產業分析</span>
+            <h1 style="margin-top:14px;">先進封裝（CoWoS）：AI 晶片的真正瓶頸在這裡</h1>
+            <div class="meta">
+                2026-07-15                 · 資料來源：投資股股編輯部整理            </div>
+
+            
+                            <div class="note-html">
+<p><strong>一句話主軸：</strong>當單純的製程微縮變慢、成本變高，「把運算晶片與高頻寬記憶體整合封裝」的先進封裝（2.5D／3D）成為 AI 晶片效能與供給的真正瓶頸，也是台廠的護城河。</p>
+<h3>為什麼重要</h3>
+<ul>
+<li><strong>整合取代微縮：</strong>用先進封裝把 GPU/ASIC 與 HBM 放在同一載板上，縮短距離、拉高頻寬，效益不輸再縮一個製程節點。</li>
+<li><strong>產能就是供給：</strong>AI 晶片一度缺貨，卡的常不是晶圓，而是先進封裝與測試產能。</li>
+</ul>
+<h3>關鍵題材</h3>
+<ul>
+<li><strong>2.5D／3D 堆疊：</strong>矽中介層（interposer）、TSV、混合鍵合等技術決定整合密度。</li>
+<li><strong>面板級／扇出封裝：</strong>為降成本、放大面積而發展的新路線。</li>
+<li><strong>設備與材料在地化：</strong>擴產帶動封測設備、載板、耗材需求。</li>
+</ul>
+<h3>台廠個股地圖</h3>
+<table><thead><tr><th>環節</th><th>代表台廠</th><th>定位</th></tr></thead><tbody>
+<tr><td>先進封裝主力</td><td>台積電</td><td>2.5D／3D 整合封裝</td></tr>
+<tr><td>專業封測</td><td>日月光投控、京元電子</td><td>封裝、測試產能</td></tr>
+<tr><td>設備</td><td>辛耘、弘塑、萬潤、家登</td><td>封裝設備、載具</td></tr>
+<tr><td>載板／材料</td><td>欣興、南電、景碩</td><td>ABF 載板</td></tr>
+</tbody></table>
+<h3>觀察重點</h3>
+<ul>
+<li>先進封裝月產能的擴充進度與良率</li>
+<li>設備廠的接單能見度與交期</li>
+<li>新封裝路線（面板級）落地時程</li>
+</ul></div>
+            
+            <p class="note" style="margin-top:26px;">※ 本文為教育與示範用途整理，不構成投資建議；投資有風險，決策請自行評估。</p>
+
+            <div style="margin-top:24px;"><a class="btn btn-ghost" href="columns.html">← 返回專欄列表</a></div>
+        </article>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="inner">
+        <div class="flinks">
+            <a href="aboutus.html">關於投資股股</a>
+            <a href="stocks.html">個股行情</a>
+            <a href="columns.html">投資專欄</a>
+            <a href="#">隱私權政策</a>
+        </div>
+        <div class="copy">© 2025 投資股股 InvestGoodGood · 企管所 R46131111 李昶昇</div>
+    </div>
+</footer>
+</body>
+</html>

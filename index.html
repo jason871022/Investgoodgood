@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <script>
+    // 盡早套用主題，避免載入時閃一下（FOUC）。優先讀使用者選擇，其次跟隨系統。
+    (function () {
+        try {
+            var q = new URLSearchParams(location.search).get('theme');   // 可用 ?theme=light 覆蓋
+            var t = (q === 'light' || q === 'dark') ? q : localStorage.getItem('theme');
+            if (t !== 'light' && t !== 'dark') {
+                t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+    })();
+    function toggleTheme() {
+        var cur  = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        var next = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+    }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="投資股股 InvestGoodGood — 台股行情、個股資訊與投資專欄">
+    <title>投資股股 InvestGoodGood</title>
+    <link rel="stylesheet" href="partials/styles.css">
+</head>
+<body>
+<header class="site-header">
+    <nav class="nav">
+        <a class="brand" href="index.html">
+            <span class="logo-dot"></span>
+            <span>投資<span class="grad-text">股股</span></span>
+        </a>
+        <div class="nav-end">
+            <div class="nav-links" id="navlinks">
+                                    <a href="index.html" class="active">首頁</a>
+                                    <a href="stocks.html">個股行情</a>
+                                    <a href="columns.html">投資專欄</a>
+                                    <a href="aboutus.html">關於</a>
+                            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="切換日夜模式" title="切換日夜模式">
+                <span class="sun">☀</span><span class="moon">☾</span>
+            </button>
+            <button class="nav-toggle" aria-label="選單" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+        </div>
+    </nav>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container hero-inner">
+        <span class="eyebrow">◆ 你的一站式台股觀測站</span>
+        <h1>掌握股市脈動<br>從 <span class="grad-text">投資股股</span> 開始</h1>
+        <p class="lead">即時個股行情、深度投資專欄與市場動態，全部免費、無需註冊，打開就看。</p>
+        <form class="search" action="stocks.html" method="get">
+            <input type="text" name="q" placeholder="輸入股票代號或名稱，例如 2330 / 台積電">
+            <button type="submit">搜尋</button>
+        </form>
+        <div class="hot-tags">
+            熱門：
+            <a href="stock-2330.html">台積電</a>
+            <a href="stock-2317.html">鴻海</a>
+            <a href="stock-2454.html">聯發科</a>
+            <a href="stock-2382.html">廣達</a>
+        </div>
+    </div>
+</section>
+
+<main>
+    <div class="container">
+
+        <!-- 大盤概況（真實加權指數 + 市場廣度） -->
+        <h2 class="section-title"><span class="bar"></span>大盤概況<span class="note" style="margin-left:12px; font-weight:400;">2026-08-18 13:55</span></h2>
+        <div class="index-grid">
+                        <div class="card index-card">
+                <div class="name">加權指數</div>
+                <div class="value mono down">45,308.68</div>
+                <div class="chg mono down">▼ -548.59 (-1.19%)</div>
+            </div>
+                        <div class="card index-card">
+                <div class="name">上漲家數</div>
+                <div class="value mono up">443</div>
+                <div class="chg">下跌 1396 · 平盤 148</div>
+            </div>
+            <div class="card index-card">
+                <div class="name">下跌家數</div>
+                <div class="value mono down">1396</div>
+                <div class="chg">全市場 1,987 檔</div>
+            </div>
+                        <div class="card index-card">
+                <div class="name">大盤成交值</div>
+                <div class="value mono">9,584 億</div>
+                <div class="chg">加權指數成交金額</div>
+            </div>
+                    </div>
+
+        <!-- 熱門股 -->
+        <div class="section-head">
+            <h2 class="section-title"><span class="bar"></span>熱門個股</h2>
+            <a href="stocks.html">看全部行情 →</a>
+        </div>
+        <div class="stock-grid">
+                            <a class="card stock-card" href="stock-6770.html">
+                    <div class="top">
+                        <div>
+                            <div class="sym">6770</div>
+                            <div class="nm">力積電</div>
+                        </div>
+                        <span class="pill down">▼ -7.03%</span>
+                    </div>
+                    <div class="price mono down">69.70</div>
+                    <div class="mono down" style="font-weight:700;">
+                        -4.90                    </div>
+                </a>
+                            <a class="card stock-card" href="stock-6182.html">
+                    <div class="top">
+                        <div>
+                            <div class="sym">6182</div>
+                            <div class="nm">合晶</div>
+                        </div>
+                        <span class="pill down">▼ -2.08%</span>
+                    </div>
+                    <div class="price mono down">120.00</div>
+                    <div class="mono down" style="font-weight:700;">
+                        -2.50                    </div>
+                </a>
+                            <a class="card stock-card" href="stock-3481.html">
+                    <div class="top">
+                        <div>
+                            <div class="sym">3481</div>
+                            <div class="nm">群創</div>
+                        </div>
+                        <span class="pill down">▼ -3.43%</span>
+                    </div>
+                    <div class="price mono down">49.50</div>
+                    <div class="mono down" style="font-weight:700;">
+                        -1.70                    </div>
+                </a>
+                            <a class="card stock-card" href="stock-2344.html">
+                    <div class="top">
+                        <div>
+                            <div class="sym">2344</div>
+                            <div class="nm">華邦電</div>
+                        </div>
+                        <span class="pill down">▼ -2.83%</span>
+                    </div>
+                    <div class="price mono down">176.50</div>
+                    <div class="mono down" style="font-weight:700;">
+                        -5.00                    </div>
+                </a>
+                            <a class="card stock-card" href="stock-2409.html">
+                    <div class="top">
+                        <div>
+                            <div class="sym">2409</div>
+                            <div class="nm">友達</div>
+                        </div>
+                        <span class="pill down">▼ -3.42%</span>
+                    </div>
+                    <div class="price mono down">26.35</div>
+                    <div class="mono down" style="font-weight:700;">
+                        -0.90                    </div>
+                </a>
+                            <a class="card stock-card" href="stock-2324.html">
+                    <div class="top">
+                        <div>
+                            <div class="sym">2324</div>
+                            <div class="nm">仁寶</div>
+                        </div>
+                        <span class="pill down">▼ -2.59%</span>
+                    </div>
+                    <div class="price mono down">40.60</div>
+                    <div class="mono down" style="font-weight:700;">
+                        -1.05                    </div>
+                </a>
+                    </div>
+
+        <!-- 基本面亮點 -->
+        <div class="section-head">
+            <h2 class="section-title"><span class="bar"></span>基本面亮點</h2>
+            <a href="stocks.html">完整篩選 →</a>
+        </div>
+        <div class="index-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
+                            <div class="card" style="padding:20px 22px;">
+                    <div style="font-weight:800; margin-bottom:12px;">💰 高殖利率</div>
+                    <ol class="lb">
+                                                    <li><a href="stock-7723.html">
+                                <span class="rank">1</span>
+                                <span class="lb-nm">築間 <span class="sym">7723</span></span>
+                                <span class="lb-val mono">32.57%</span>
+                            </a></li>
+                                                    <li><a href="stock-2063.html">
+                                <span class="rank">2</span>
+                                <span class="lb-nm">世鎧 <span class="sym">2063</span></span>
+                                <span class="lb-val mono">29.63%</span>
+                            </a></li>
+                                                    <li><a href="stock-6123.html">
+                                <span class="rank">3</span>
+                                <span class="lb-nm">上奇 <span class="sym">6123</span></span>
+                                <span class="lb-val mono">24.53%</span>
+                            </a></li>
+                                                    <li><a href="stock-7780.html">
+                                <span class="rank">4</span>
+                                <span class="lb-nm">大研生醫* <span class="sym">7780</span></span>
+                                <span class="lb-val mono">21.27%</span>
+                            </a></li>
+                                                    <li><a href="stock-6596.html">
+                                <span class="rank">5</span>
+                                <span class="lb-nm">寬宏藝術 <span class="sym">6596</span></span>
+                                <span class="lb-val mono">21.25%</span>
+                            </a></li>
+                                            </ol>
+                </div>
+                            <div class="card" style="padding:20px 22px;">
+                    <div style="font-weight:800; margin-bottom:12px;">📈 高 ROE</div>
+                    <ol class="lb">
+                                                    <li><a href="stock-5386.html">
+                                <span class="rank">1</span>
+                                <span class="lb-nm">青雲 <span class="sym">5386</span></span>
+                                <span class="lb-val mono">118.04%</span>
+                            </a></li>
+                                                    <li><a href="stock-3293.html">
+                                <span class="rank">2</span>
+                                <span class="lb-nm">鈊象 <span class="sym">3293</span></span>
+                                <span class="lb-val mono">99.23%</span>
+                            </a></li>
+                                                    <li><a href="stock-2451.html">
+                                <span class="rank">3</span>
+                                <span class="lb-nm">創見 <span class="sym">2451</span></span>
+                                <span class="lb-val mono">87.87%</span>
+                            </a></li>
+                                                    <li><a href="stock-5274.html">
+                                <span class="rank">4</span>
+                                <span class="lb-nm">信驊 <span class="sym">5274</span></span>
+                                <span class="lb-val mono">84.66%</span>
+                            </a></li>
+                                                    <li><a href="stock-2404.html">
+                                <span class="rank">5</span>
+                                <span class="lb-nm">漢唐 <span class="sym">2404</span></span>
+                                <span class="lb-val mono">77.93%</span>
+                            </a></li>
+                                            </ol>
+                </div>
+                            <div class="card" style="padding:20px 22px;">
+                    <div style="font-weight:800; margin-bottom:12px;">🏷️ 低本益比</div>
+                    <ol class="lb">
+                                                    <li><a href="stock-4523.html">
+                                <span class="rank">1</span>
+                                <span class="lb-nm">永彰 <span class="sym">4523</span></span>
+                                <span class="lb-val mono">1.07</span>
+                            </a></li>
+                                                    <li><a href="stock-2911.html">
+                                <span class="rank">2</span>
+                                <span class="lb-nm">麗嬰房 <span class="sym">2911</span></span>
+                                <span class="lb-val mono">1.78</span>
+                            </a></li>
+                                                    <li><a href="stock-2718.html">
+                                <span class="rank">3</span>
+                                <span class="lb-nm">全心投控 <span class="sym">2718</span></span>
+                                <span class="lb-val mono">2.61</span>
+                            </a></li>
+                                                    <li><a href="stock-1432.html">
+                                <span class="rank">4</span>
+                                <span class="lb-nm">大魯閣 <span class="sym">1432</span></span>
+                                <span class="lb-val mono">2.79</span>
+                            </a></li>
+                                                    <li><a href="stock-4123.html">
+                                <span class="rank">5</span>
+                                <span class="lb-nm">晟德 <span class="sym">4123</span></span>
+                                <span class="lb-val mono">2.89</span>
+                            </a></li>
+                                            </ol>
+                </div>
+                    </div>
+
+        <!-- 最新專欄 -->
+        <div class="section-head">
+            <h2 class="section-title"><span class="bar"></span>最新投資專欄</h2>
+            <a href="columns.html">更多文章 →</a>
+        </div>
+        <div class="column-grid">
+                            <a class="card column-card" href="column-ai-server.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">AI 伺服器供應鏈：台灣為何是 AI 硬體的世界工廠</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>AI 伺服器供應鏈：台灣為何是 AI 硬體的世界工廠</h3>
+                        <div class="date">2026-07-16</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-cowos.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">先進封裝（CoWoS）：AI 晶片的真正瓶頸在這裡</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>先進封裝（CoWoS）：AI 晶片的真正瓶頸在這裡</h3>
+                        <div class="date">2026-07-15</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-abf-substrate.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">ABF 載板：高速運算的隱形塞子</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>ABF 載板：高速運算的隱形塞子</h3>
+                        <div class="date">2026-07-14</div>
+                    </div>
+                </a>
+                    </div>
+
+        <!-- 最新新聞（真實 RSS） -->
+        <div class="section-head">
+            <h2 class="section-title"><span class="bar"></span>最新股市新聞</h2>
+            <span class="note">來源：Google 新聞 · 台股</span>
+        </div>
+        <div class="card news-list">
+                            <a class="news-item" href="https://news.google.com/rss/articles/CBMie0FVX3lxTE9vSkxvMmJQcWExRUpQUDd4SjUyVTg4WDJhSFJSQ0x6eHh6NTJxSlQwamp6T2o3Nmhva0RMeVpiSWtzM0FJaXp4ZDFTRXRPTkRBcGVMMlBuLXk2WUxNb1UxU0ttS3lSdkxwUGUyMDQ3T0x0SHd3bTctRk0wZw?oc=5" target="_blank" rel="noopener" style="display:block;">
+                    <h4>台股如何看待資金回補訊號？ - CMoney</h4>
+                    <div class="src">
+                        CMoney                         · 2026-08-18                    </div>
+                </a>
+                            <a class="news-item" href="https://news.google.com/rss/articles/CBMimwNBVV95cUxQYUMyUkFscE43b1hJQW5lZURMLVBiTDlxLWU2VjZVNHZrWEs5NUZSbmlreXd1anpjRDJLRV9seEh1cU9UME9HVUw3NlU1enFIRXR3TEdvRUpNLXpnNEI5bmhRYVk4VGV4M0M5SlRucUIwczZkMGRZQktpdFJvcUJFNy04dVh3RDdNc3Z5WlpBd05OS3ZPbl9wWlIyeHEzdWhNci1YR2phOUJNQkRBTmdRZjJtbkZBNmszZ040aXZFQmZxLS05WWNYRlpCVkFON1JOZmh5TEhUV0pLVFR4ZklXTmVNLXRfM094TVN5aG9NNzMxV2M1SjdSWUhZNWx4dTFERWhvQ3pzNklYbFItLVRUWmVuaHlIbW9KSnlVTFVRSERxZ2l6Y3VJVkZGRXBnaFVBckpLVHZ0RTlSZXNMTE9vZFBuQ01LUXdYZ0hwVjNIQWJZWE93T183ZEFjeTdXRXJxM0s3b2xxT2RsZ3JiR0RrMHRrN2VzUHQyaVExUXNEQVJuWFc3djRKWllwaHpVTlpJQXU3SENySkVFRms?oc=5" target="_blank" rel="noopener" style="display:block;">
+                    <h4>台股4萬6沒站穩又摔！郭哲榮示警「打地鼠行情」點名2檔創高恐再殺 - Yahoo股市</h4>
+                    <div class="src">
+                        Yahoo股市                         · 2026-08-18                    </div>
+                </a>
+                            <a class="news-item" href="https://news.google.com/rss/articles/CBMiywRBVV95cUxQSVhkRzBEbnFxZXQ1N3Z4Zk1iZGpRcW1OalRyamlwanFPYVVEYV9aQUdUQVE2UGZyU1QzUzRRcUVDa29Pc0xyS3VWZjh3dFhrMFQ0bHV2dDRQbnFjNmdGQWZnQXVva3lUcmlqRzQ0MTBhRC1NR3BpYWYxRGh0Q0JPZVlhTnJDdDlqQmdFTHJGS2hUaTdrV2R0YjNJODJCc2RHM01rWnUzWTYyLUhPTS04TXA1UjhmTDl6ME8zcjJhZ2hSTlRqenlHZjB2WmVGWThBTU84bDJES0tBUEFvZFNrRW9qb0NVcUNiaWU0VWZUZ0h1U2N1N3VtWFV6TUplQW9hRW1lZTZWbXhDTDh3ZUJ0dkpiMXd1R3BOUWVHODc5MzAxTGpPakdKVk9jTDBRT2NVQmJ5YnU0b3VDVDJqQklXUUkweXVMajVva1RCZ0VrRVV2ZmJuc3kyM1BKamZJWXg5RWJJTnNNUFRvclZYbl9xa1F4dGFNbVRva1BxNEMyU25nYUxRODIwWE8yMi1xam1PXzB3cWg2UTFGTV9zb3M0TG1RWEJfUl9lVndtaVdidnMtSjFNWUMyNE1XSlM1QTZ0TlBZanhpeHIwbTB2SXZDcExpem9KWmdLUzRta3N6TjE3WkF4QXJ4QVNtNUFRdWlmZEQtdFJNYVVlWVozajFBVGNLTm4zSGYxOUM1ellnTlp6S3NseVlEcTF2Nkx5MjRGaVFuUDB2VkRKazEwTU1PbEIwTG9TSE1WX3RNWDlXNzZOWC1JU2hILS1Xcw?oc=5" target="_blank" rel="noopener" style="display:block;">
+                    <h4>【Hot台股】旺宏重摔半根停板！網歎「可以改名嗎...買入後都是綠的」分析師：等南亞科擴散效應 - Yahoo股市</h4>
+                    <div class="src">
+                        Yahoo股市                         · 2026-08-18                    </div>
+                </a>
+                            <a class="news-item" href="https://news.google.com/rss/articles/CBMixgNBVV95cUxPNkQ4aGlsN0U5WllKWU54X3JtMzZKc2pKNERSQ0JScUhTeWxpUjVaQzR5WklFX1EtbnlYcVRjSnhKdkJQLS1jY0RBbm1xeE9FUFlfSEVpc29vRnFacUwxdTJ3V0I5a3FBMDFCc2NHRUUyYUdwc0VNOE5FNFN6eDBDblN4MHd6REJEM0FIN0h0R2p2WmZMVzJzeURkeHNMTlJsZ1hSb25CcU0xc2E3d0Z0TFZuaXVOSzNiUVlkVEFLdGtaS2tfX3hfSjdaNngtUGdLT1R1aWp4ZjJNUVlrS0JSOVZKT3dEYTdURkdpZVkzMHl2TVpNZ2o3bm9VLWZVdmhZSnBNQVhQLWJEZzUyUjQ0MXNzd1dkbHI5VUZNV1A0blNCdTJ0cDF2MFFUOGNWMjRqZDQ4WnByVnluUlBhY3RXUDFFaTVqR3FsQTRYdW1FYWw4UTIwZjZWdWxOaUNobkFTYlB0dVZfWkIxajlNeV8yOXk2RTdkc0Zaa0JpUWtTcmhPbzU5Q1FROUw5Qk9McFhacER4SW83YWhwTGRVTE1FQU04NS12M1NJdTEybDk1V2phOVA2dnlFSHNiQm44cUJ1RFlqcTFn?oc=5" target="_blank" rel="noopener" style="display:block;">
+                    <h4>【Yahoo早盤】台股閃現4萬6後跳水200點...分析師張家豪估「震盪」：留5成現金 - Yahoo股市</h4>
+                    <div class="src">
+                        Yahoo股市                         · 2026-08-18                    </div>
+                </a>
+                            <a class="news-item" href="https://news.google.com/rss/articles/CBMirwNBVV95cUxOOGprWjRSblpPRjc5akh2eFBGNWVQU2xLamVIcXdxNkx5dld2Zzh3U1BOZkk2cUYtMHREZHhCYmFERGdTWFJTOW90U0lfVHNiYWlyUHYzVWFFdUJ0SFBXUGwtMVo1OFVFM2h4THpRUkdLdVFFWWRHekZVTFA2cGxqeV9MaHF5TzNzMDlZYVdoZTRSOTEwYnFhUUxTaWtTOEpUejNaSmJKYWVhOEpONzROVzU2QTZBakl2ZUdtWUpEOVEwV29zTWZJYTE1VjlOY3I4SEZUanBGaXIzNVl3WWdUaWVCVkZhQXVkNVBpTUNmOTdRdlI0ZXBpaDh6VFRnM0V1dHlIQ0tjd0Z3bmJlbmtEUjM2U0NaVzAzekZmdjJpTXlxSkNUOUpWMkg4VTh1RlBFNk9tQ1BzMmFPWDBxMWpMeTZkQWg5RUViWGwwNWFkUjBCLXFjR0xXdkt6SjE0YkU5MnNqRE5WSk1DN1hwSHRJZG5ybHY4WVlqclEtdTIyRWo2bHQ3RXUwLXpodjdOTDZYU01ZZDJKYloybTBETkZranBkVnZUR2lZbjIwbGtvOA?oc=5" target="_blank" rel="noopener" style="display:block;">
+                    <h4>明年「普發1萬」！網算「通膨購買力」 搖頭：台積電恐只能買3股 - Yahoo股市</h4>
+                    <div class="src">
+                        Yahoo股市                         · 2026-08-17                    </div>
+                </a>
+                            <a class="news-item" href="https://news.google.com/rss/articles/CBMiyAJBVV95cUxOTFRBR01vU09velVMMDJBdVV4UTljZ1FsSGZkTEZnVzVYTzE2NWljaTdaRzh5aTI2RzM0djU5YldIRjlOMXp6OUREdTVOMFRPei1DdkNEeFlKU0lkeWVuTVg1cGxjQUlNMzMyalNBY2VpY2dYNmJ2QmtkWWNRbUJraGJqZWhUcl96UEVOUkNPUnJIdTZFWEt2T3hZaVRxSlhjVkpLeFlna2JyQlRwYnZXSU9ZellJRXFYcmtKM1lpaWk4N1YzQkV0RkcxQVVjRFlTVzZWVVEzdFVUbm5zeWZCVldDSDBEUjVSNUtkU0Zkd0paZ1lpMHN0NHV5S2hQUjA4RTRCOFZoNGFUNkNEVUI4WVZFUnkyOWZKaWdNV1lUTmpOcURQWFQyNkU4SnBGR0pNU05FYUVuaTY2UG1DaDBiTERELVIzMko5?oc=5" target="_blank" rel="noopener" style="display:block;">
+                    <h4>台股彈回46K關卡！杜金龍賣台積電 轉進布局「2族群」 - Yahoo股市</h4>
+                    <div class="src">
+                        Yahoo股市                         · 2026-08-18                    </div>
+                </a>
+                    </div>
+
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="inner">
+        <div class="flinks">
+            <a href="aboutus.html">關於投資股股</a>
+            <a href="stocks.html">個股行情</a>
+            <a href="columns.html">投資專欄</a>
+            <a href="#">隱私權政策</a>
+        </div>
+        <div class="copy">© 2025 投資股股 InvestGoodGood · 企管所 R46131111 李昶昇</div>
+    </div>
+</footer>
+
+<script>
+// 靜態版搜尋：純前端過濾（取代原本的 ?q= 後端搜尋）
+(function () {
+    var form = document.querySelector('form.search');
+    var table = document.getElementById('screener');
+    function applySearch(q) {
+        if (!table) return;
+        q = (q || '').trim().toLowerCase();
+        var shown = 0;
+        Array.prototype.forEach.call(table.tBodies[0].rows, function (tr) {
+            var hit = !q || tr.cells[0].textContent.toLowerCase().indexOf(q) !== -1;
+            tr.style.display = hit ? '' : 'none';
+            if (hit) shown++;
+        });
+        var total = document.getElementById('total');
+        if (total) total.textContent = shown;
+    }
+    if (form) {
+        var input = form.querySelector('input[name=q]');
+        if (table) {  // 行情頁：就地過濾
+            form.addEventListener('submit', function (e) { e.preventDefault(); applySearch(input.value); });
+            input.addEventListener('input', function () { applySearch(input.value); });
+        }             // 其他頁（如首頁）：交給表單 GET 導到 stocks.html?q=…
+    }
+    if (table) {
+        var q = new URLSearchParams(location.search).get('q');
+        if (q) { applySearch(q); var i = document.querySelector('form.search input[name=q]'); if (i) i.value = q; }
+    }
+})();
+</script>
+</body>
+</html>

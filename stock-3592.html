@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <script>
+    // 盡早套用主題，避免載入時閃一下（FOUC）。優先讀使用者選擇，其次跟隨系統。
+    (function () {
+        try {
+            var q = new URLSearchParams(location.search).get('theme');   // 可用 ?theme=light 覆蓋
+            var t = (q === 'light' || q === 'dark') ? q : localStorage.getItem('theme');
+            if (t !== 'light' && t !== 'dark') {
+                t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+    })();
+    function toggleTheme() {
+        var cur  = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        var next = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+    }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="投資股股 InvestGoodGood — 台股行情、個股資訊與投資專欄">
+    <title>瑞鼎（3592） — 投資股股</title>
+    <link rel="stylesheet" href="partials/styles.css">
+</head>
+<body>
+<header class="site-header">
+    <nav class="nav">
+        <a class="brand" href="index.html">
+            <span class="logo-dot"></span>
+            <span>投資<span class="grad-text">股股</span></span>
+        </a>
+        <div class="nav-end">
+            <div class="nav-links" id="navlinks">
+                                    <a href="index.html">首頁</a>
+                                    <a href="stocks.html">個股行情</a>
+                                    <a href="columns.html">投資專欄</a>
+                                    <a href="aboutus.html">關於</a>
+                            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="切換日夜模式" title="切換日夜模式">
+                <span class="sun">☀</span><span class="moon">☾</span>
+            </button>
+            <button class="nav-toggle" aria-label="選單" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+        </div>
+    </nav>
+</header>
+
+<main>
+    <div class="container">
+            <div style="margin:6px 0 18px;"><a href="stocks.html" style="color:var(--accent); font-size:14px;">← 個股行情</a></div>
+
+        <!-- 報價頭部 -->
+        <div class="card" style="padding:28px 26px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px;">
+                <div>
+                    <div class="sym" style="color:var(--dim); font-size:14px;">3592 · 上市</div>
+                    <h1 style="margin:4px 0 6px; font-size:34px; font-weight:900;">瑞鼎</h1>
+                                            <span class="tag" style="display:inline-block; font-size:12px; font-weight:700; color:var(--accent); background:rgba(56,189,248,0.1); border:1px solid var(--border-glow); padding:2px 10px; border-radius:999px;">
+                            科技 · 半導體                        </span>
+                                    </div>
+                <div style="text-align:right;">
+                    <div class="mono down" style="font-size:44px; font-weight:800; line-height:1;">221.50</div>
+                    <div class="mono down" style="font-size:18px; font-weight:700; margin-top:6px;">
+                        ▼ -8.00（-3.61%）
+                    </div>
+                    <div style="color:var(--dim); font-size:12px; margin-top:6px;">成交量 450</div>
+                </div>
+            </div>
+
+                        <div style="margin-top:22px; padding-top:20px; border-top:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:10px;">
+                    <span style="color:var(--muted);">52週低 <span class="mono">205.50</span></span>
+                    <span style="color:var(--dim);">現價位於區間 11%</span>
+                    <span style="color:var(--muted);">52週高 <span class="mono">349.50</span></span>
+                </div>
+                <div class="range-track"><div class="range-fill" style="width:11.111111111111%;"></div><div class="range-marker" style="left:11.111111111111%;"></div></div>
+            </div>
+                    </div>
+
+                        <div class="section-head"><h2 class="section-title"><span class="bar"></span>基本面體質一覽</h2>
+            <span class="note">水位為相對刻度，非投資建議</span></div>
+        <div class="card" style="padding:24px 26px;">
+            <div style="margin-bottom:15px;"><div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;"><span style="color:var(--muted);">股東權益報酬 ROE　<span style="color:var(--dim);">偏低</span></span><span class="mono" style="font-weight:700;">11.3%</span></div><div class="mini-track"><div class="mini-fill" style="width:37.633333333333%;"></div></div></div><div style="margin-bottom:15px;"><div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;"><span style="color:var(--muted);">淨利率　<span style="color:var(--dim);">偏低</span></span><span class="mono" style="font-weight:700;">5.52%</span></div><div class="mini-track"><div class="mini-fill" style="width:13.8%;"></div></div></div><div style="margin-bottom:15px;"><div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;"><span style="color:var(--muted);">殖利率　<span style="color:var(--dim);">高</span></span><span class="mono" style="font-weight:700;">6.42%</span></div><div class="mini-track"><div class="mini-fill" style="width:100%;"></div></div></div>        </div>
+        
+        
+        <!-- 基本面 -->
+        <div class="section-head">
+            <h2 class="section-title"><span class="bar"></span>基本面</h2>
+            <span class="note">來源：yfinance · 2026-08-04</span>
+        </div>
+        <div class="index-grid">
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">本益比 (PE)</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">15.02</div>
+                </div>
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">預估本益比</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">0.38</div>
+                </div>
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">股價淨值比 (PB)</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">1.70</div>
+                </div>
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">殖利率</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">6.42%</div>
+                </div>
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">EPS</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">16.04</div>
+                </div>
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">市值</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">183 億</div>
+                </div>
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">52週高</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">349.50</div>
+                </div>
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">52週低</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">205.50</div>
+                </div>
+                    </div>
+
+        <!-- 財務與獲利 -->
+        <div class="section-head">
+            <h2 class="section-title"><span class="bar"></span>財務與獲利</h2>
+        </div>
+        <div class="index-grid">
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">營收 (TTM)</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">220 億</div>
+                </div>
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">營收成長</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">-6.70%</div>
+                </div>
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">淨利率</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">5.52%</div>
+                </div>
+                            <div class="card index-card" style="padding:18px 20px;">
+                    <div class="name">股東權益報酬 ROE</div>
+                    <div class="value mono" style="font-size:24px; margin-top:6px;">11.29%</div>
+                </div>
+                    </div>
+
+        <!-- 相關新聞 -->
+        <div class="section-head">
+            <h2 class="section-title"><span class="bar"></span>瑞鼎 相關新聞</h2>
+            <span class="note">來源：Google 新聞</span>
+        </div>
+        <div class="card news-list">
+                            <a class="news-item" style="display:block;" target="_blank" rel="noopener"
+                   href="https://news.google.com/search?q=%E7%91%9E%E9%BC%8E+%E8%82%A1%E7%A5%A8&hl=zh-TW&gl=TW&ceid=TW:zh-Hant">
+                    <h4>在 Google 新聞搜尋「瑞鼎」的最新報導 →</h4>
+                    <div class="src">Google 新聞 · 即時</div>
+                </a>
+                    </div>
+
+        <!-- 研究筆記（由 Obsidian 近況匯入；私人內容，公開版不輸出） -->
+        
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="inner">
+        <div class="flinks">
+            <a href="aboutus.html">關於投資股股</a>
+            <a href="stocks.html">個股行情</a>
+            <a href="columns.html">投資專欄</a>
+            <a href="#">隱私權政策</a>
+        </div>
+        <div class="copy">© 2025 投資股股 InvestGoodGood · 企管所 R46131111 李昶昇</div>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#132a44"/>
+    </linearGradient>
+    <radialGradient id="gl" cx="0.78" cy="0.22" r="0.7">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.40"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#gl)"/>
+  <g stroke="#38bdf8" stroke-opacity="0.10">
+    <path d="M0 90 H800 M0 180 H800 M0 270 H800 M0 360 H800"/>
+    <path d="M160 0 V450 M320 0 V450 M480 0 V450 M640 0 V450"/>
+  </g>
+  <g transform="translate(560,150)" fill="none" stroke="#38bdf8" stroke-width="4" stroke-opacity="0.55">
+    <rect x="0" y="0" width="150" height="150" rx="16"/>
+    <rect x="35" y="35" width="80" height="80" rx="8" stroke="#6366f1"/>
+    <path d="M-18 40 H0 M-18 75 H0 M-18 110 H0 M150 40 H168 M150 75 H168 M150 110 H168 M40 -18 V0 M75 -18 V0 M110 -18 V0 M40 150 V168 M75 150 V168 M110 150 V168"/>
+  </g>
+  <text x="60" y="215" font-family="'Segoe UI','PingFang TC',sans-serif" font-size="76" font-weight="800" fill="#e6edf7">台積電</text>
+  <text x="62" y="285" font-family="ui-monospace,monospace" font-size="42" font-weight="700" fill="#38bdf8">2330</text>
+  <text x="64" y="345" font-family="'Segoe UI','PingFang TC',sans-serif" font-size="22" fill="#93a4bd">先進製程 · AI 供應鏈樞紐</text>
+</svg>

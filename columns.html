@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <script>
+    // 盡早套用主題，避免載入時閃一下（FOUC）。優先讀使用者選擇，其次跟隨系統。
+    (function () {
+        try {
+            var q = new URLSearchParams(location.search).get('theme');   // 可用 ?theme=light 覆蓋
+            var t = (q === 'light' || q === 'dark') ? q : localStorage.getItem('theme');
+            if (t !== 'light' && t !== 'dark') {
+                t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+    })();
+    function toggleTheme() {
+        var cur  = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        var next = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+    }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="投資股股 InvestGoodGood — 台股行情、個股資訊與投資專欄">
+    <title>投資專欄 — 投資股股</title>
+    <link rel="stylesheet" href="partials/styles.css">
+</head>
+<body>
+<header class="site-header">
+    <nav class="nav">
+        <a class="brand" href="index.html">
+            <span class="logo-dot"></span>
+            <span>投資<span class="grad-text">股股</span></span>
+        </a>
+        <div class="nav-end">
+            <div class="nav-links" id="navlinks">
+                                    <a href="index.html">首頁</a>
+                                    <a href="stocks.html">個股行情</a>
+                                    <a href="columns.html" class="active">投資專欄</a>
+                                    <a href="aboutus.html">關於</a>
+                            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="切換日夜模式" title="切換日夜模式">
+                <span class="sun">☀</span><span class="moon">☾</span>
+            </button>
+            <button class="nav-toggle" aria-label="選單" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+        </div>
+    </nav>
+</header>
+
+<main>
+    <div class="container">
+        <h2 class="section-title" style="margin-top:8px;"><span class="bar"></span>投資專欄</h2>
+        <p style="color:var(--muted); margin:0 0 26px;">深度個股分析與投資觀念，全部免費閱讀。</p>
+
+        <div class="column-grid">
+                            <a class="card column-card" href="column-ai-server.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">AI 伺服器供應鏈：台灣為何是 AI 硬體的世界工廠</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>AI 伺服器供應鏈：台灣為何是 AI 硬體的世界工廠</h3>
+                        <div class="date">2026-07-16</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-cowos.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">先進封裝（CoWoS）：AI 晶片的真正瓶頸在這裡</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>先進封裝（CoWoS）：AI 晶片的真正瓶頸在這裡</h3>
+                        <div class="date">2026-07-15</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-abf-substrate.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">ABF 載板：高速運算的隱形塞子</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>ABF 載板：高速運算的隱形塞子</h3>
+                        <div class="date">2026-07-14</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-semi-equipment.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">半導體設備：擴產與國產化的雙引擎</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>半導體設備：擴產與國產化的雙引擎</h3>
+                        <div class="date">2026-07-13</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-networking.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">高速網通與交換器：AI 資料中心的神經網路</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>高速網通與交換器：AI 資料中心的神經網路</h3>
+                        <div class="date">2026-07-12</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-optical-cpo.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">光通訊與 CPO：把光帶進晶片旁邊</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>光通訊與 CPO：把光帶進晶片旁邊</h3>
+                        <div class="date">2026-07-11</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-thermal.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">散熱與液冷：機櫃越熱，價值越高</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>散熱與液冷：機櫃越熱，價值越高</h3>
+                        <div class="date">2026-07-10</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-mlcc.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">被動元件（MLCC）：不起眼但無所不在</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>被動元件（MLCC）：不起眼但無所不在</h3>
+                        <div class="date">2026-07-09</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-power-grid.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">重電與電網：AI 用電催出的長線題材</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>重電與電網：AI 用電催出的長線題材</h3>
+                        <div class="date">2026-07-08</div>
+                    </div>
+                </a>
+                            <a class="card column-card" href="column-pcb.html">
+                                            <div class="thumb-ph">
+                                                        <span class="nm">PCB：AI 把電路板推向高速高多層</span>
+                        </div>
+                                        <div class="body">
+                        <span class="tag">產業分析</span>
+                        <h3>PCB：AI 把電路板推向高速高多層</h3>
+                        <div class="date">2026-07-07</div>
+                    </div>
+                </a>
+                    </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="inner">
+        <div class="flinks">
+            <a href="aboutus.html">關於投資股股</a>
+            <a href="stocks.html">個股行情</a>
+            <a href="columns.html">投資專欄</a>
+            <a href="#">隱私權政策</a>
+        </div>
+        <div class="copy">© 2025 投資股股 InvestGoodGood · 企管所 R46131111 李昶昇</div>
+    </div>
+</footer>
+</body>
+</html>

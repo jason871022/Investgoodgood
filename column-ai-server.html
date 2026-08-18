@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <script>
+    // 盡早套用主題，避免載入時閃一下（FOUC）。優先讀使用者選擇，其次跟隨系統。
+    (function () {
+        try {
+            var q = new URLSearchParams(location.search).get('theme');   // 可用 ?theme=light 覆蓋
+            var t = (q === 'light' || q === 'dark') ? q : localStorage.getItem('theme');
+            if (t !== 'light' && t !== 'dark') {
+                t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+    })();
+    function toggleTheme() {
+        var cur  = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        var next = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+    }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="投資股股 InvestGoodGood — 台股行情、個股資訊與投資專欄">
+    <title>AI 伺服器供應鏈：台灣為何是 AI 硬體的世界工廠 — 投資股股</title>
+    <link rel="stylesheet" href="partials/styles.css">
+</head>
+<body>
+<header class="site-header">
+    <nav class="nav">
+        <a class="brand" href="index.html">
+            <span class="logo-dot"></span>
+            <span>投資<span class="grad-text">股股</span></span>
+        </a>
+        <div class="nav-end">
+            <div class="nav-links" id="navlinks">
+                                    <a href="index.html">首頁</a>
+                                    <a href="stocks.html">個股行情</a>
+                                    <a href="columns.html">投資專欄</a>
+                                    <a href="aboutus.html">關於</a>
+                            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="切換日夜模式" title="切換日夜模式">
+                <span class="sun">☀</span><span class="moon">☾</span>
+            </button>
+            <button class="nav-toggle" aria-label="選單" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+        </div>
+    </nav>
+</header>
+
+<main>
+    <div class="container">
+            <article class="article">
+            <div style="margin-bottom:18px;"><a href="columns.html" style="color:var(--accent); font-size:14px;">← 返回專欄列表</a></div>
+            <span class="tag" style="display:inline-block; font-size:12px; font-weight:700; color:var(--accent); background:rgba(56,189,248,0.1); border:1px solid var(--border-glow); padding:2px 10px; border-radius:999px;">產業分析</span>
+            <h1 style="margin-top:14px;">AI 伺服器供應鏈：台灣為何是 AI 硬體的世界工廠</h1>
+            <div class="meta">
+                2026-07-16                 · 資料來源：投資股股編輯部整理            </div>
+
+            
+                            <div class="note-html">
+<p><strong>一句話主軸：</strong>AI 訓練與推論的爆發，把伺服器從「標準品」推向「整櫃交付的加速運算系統」，而系統組裝、散熱、電源、板卡幾乎都由台廠掌握，台灣成為 AI 硬體的關鍵生產基地。</p>
+<h3>產業結構</h3>
+<ul>
+<li><strong>運算主體轉移：</strong>傳統伺服器以 CPU 為核心，AI 伺服器改以 GPU／自研 ASIC 為主體，單機的價值量、功耗與散熱需求跳增數倍。</li>
+<li><strong>價值往系統整合集中：</strong>從賣主機板變成整櫃（rack）交付，含運算板、交換器、電源、液冷與機櫃，ODM 的整合與量產能力成為門檻。</li>
+<li><strong>供應鏈在地化：</strong>雲端大廠要求在地製造與長約綁定，帶動台廠赴美設廠。</li>
+</ul>
+<h3>關鍵題材</h3>
+<ul>
+<li><strong>整櫃液冷方案：</strong>高密度機櫃成主流，拉高單櫃價值與台廠含金量。</li>
+<li><strong>ASIC 自研浪潮：</strong>雲端大廠自研加速晶片，利多設計服務與先進封裝，也分散對單一 GPU 供應商的依賴。</li>
+<li><strong>電源與散熱升級：</strong>單櫃功耗上看百千瓦級，帶動高瓦數電源與液冷滲透。</li>
+</ul>
+<h3>台廠個股地圖</h3>
+<table><thead><tr><th>環節</th><th>代表台廠</th><th>定位</th></tr></thead><tbody>
+<tr><td>系統組裝 ODM</td><td>鴻海、廣達、緯創／緯穎、英業達</td><td>運算板與整櫃組裝、系統整合</td></tr>
+<tr><td>散熱</td><td>奇鋐、雙鴻</td><td>液冷板、散熱模組</td></tr>
+<tr><td>電源</td><td>台達電、光寶科</td><td>高瓦數電源、電源系統</td></tr>
+<tr><td>板卡與連接</td><td>金像電、嘉澤、貿聯-KY</td><td>高速 PCB、連接器、線纜</td></tr>
+</tbody></table>
+<h3>觀察重點</h3>
+<ul>
+<li>整櫃方案的出貨節奏與良率爬升</li>
+<li>液冷滲透率、單櫃散熱與電源的價值量變化</li>
+<li>雲端自研 ASIC 的擴散速度與對 GPU 需求的排擠</li>
+<li>台廠赴美設廠的稼動與獲利認列時點</li>
+</ul></div>
+            
+            <p class="note" style="margin-top:26px;">※ 本文為教育與示範用途整理，不構成投資建議；投資有風險，決策請自行評估。</p>
+
+            <div style="margin-top:24px;"><a class="btn btn-ghost" href="columns.html">← 返回專欄列表</a></div>
+        </article>
+        </div>
+</main>
+
+<footer class="site-footer">
+    <div class="inner">
+        <div class="flinks">
+            <a href="aboutus.html">關於投資股股</a>
+            <a href="stocks.html">個股行情</a>
+            <a href="columns.html">投資專欄</a>
+            <a href="#">隱私權政策</a>
+        </div>
+        <div class="copy">© 2025 投資股股 InvestGoodGood · 企管所 R46131111 李昶昇</div>
+    </div>
+</footer>
+</body>
+</html>
